@@ -10,7 +10,7 @@ def glb(path):
  if typ!=b"JSON":raise ValueError("GLB JSON chunk missing")
  payload=json.loads(data[20:20+n].decode("utf8"))
  names=" ".join(x.get("name","").lower() for x in payload.get("nodes",[]))
- for name in ("cab outer shell","windscreen","semi trailer cargo shell","tire tread","rear door"):
+ for name in ("aerodynamic cab body","windscreen","semi trailer cargo shell","tire tread","rear door"):
   if name not in names:raise ValueError("Missing semantic feature: "+name)
  if len(payload.get("meshes",[]))<15:raise ValueError("Too few meshes")
  if len(payload.get("materials",[]))<6:raise ValueError("Too few materials")
