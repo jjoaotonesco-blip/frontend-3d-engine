@@ -8,8 +8,10 @@ on:
       - engine/truck.py
       - engine/secured_load.py
       - engine/forklift.py
+      - engine/trailer_cutaway.py
       - scripts/validate_load.py
       - scripts/validate_forklift.py
+      - scripts/validate_trailer.py
       - .github/workflows/broadside.yml
   workflow_dispatch:
 permissions:
@@ -42,6 +44,10 @@ jobs:
         run: |
           python engine/forklift.py --out output/forklift --revision 4 --samples 10 --resolution 960
           python scripts/validate_forklift.py output/forklift
+      - name: Build articulated trailer GLB and five views
+        run: |
+          python engine/trailer_cutaway.py --out output/trailer --revision 4 --samples 9 --resolution 960
+          python scripts/validate_trailer.py output/trailer
       - name: Package actual self-hosted Broadside deck
         run: |
           mkdir -p dist/broadside/three/utils dist/broadside/assets
@@ -57,13 +63,16 @@ jobs:
           cp output/load/hero.png dist/broadside/assets/load.png
           cp output/forklift/forklift.glb dist/broadside/assets/forklift.glb
           cp output/forklift/hero.png dist/broadside/assets/forklift.png
+          cp output/trailer/trailer-cutaway.glb dist/broadside/assets/trailer.glb
+          cp output/trailer/cutaway.png dist/broadside/assets/trailer.png
           python - <<'PY'
           from pathlib import Path
           p=Path('dist/broadside')
           required=['index.html','broadside.css','broadside.js','three/three.module.js',
                     'three/GLTFLoader.js','three/utils/BufferGeometryUtils.js',
                     'gsap.min.js','assets/truck.glb','assets/load.glb','assets/forklift.glb',
-                    'assets/truck.png','assets/load.png','assets/forklift.png']
+                    'assets/truck.png','assets/load.png','assets/forklift.png',
+                    'assets/trailer.glb','assets/trailer.png']
           for file in required:
               path=p/file
               assert path.exists() and path.stat().st_size>100, file
