@@ -24,7 +24,20 @@ try{
  page.on("console",m=>{if(m.type()==="error")errors.push(m.text())});
  const response=await page.goto("http://127.0.0.1:8765/index.html",{waitUntil:"domcontentloaded",timeout:30000});
  assert.equal(response.status(),200);
- await page.waitForFunction(()=>document.querySelector("#load-status")?.textContent?.includes("OPERACIONAL"),null,{timeout:45000});
+ try{
+  await page.waitForFunction(()=>document.querySelector("#load-status")?.textContent?.includes("OPERACIONAL"),null,{timeout:45000});
+ }catch(e){
+  await page.screenshot({path:output+"/diagnostic-first-page.png"});
+  const debug=await page.evaluate(()=>({
+   loadStatus:document.querySelector("#load-status")?.textContent,
+   canvas:document.querySelector("canvas")?.getBoundingClientRect()?.toJSON(),
+   ready:document.querySelector(".render-ready")!==null,
+   scripts:[...document.scripts].map(x=>x.src).filter(Boolean),
+   resources:performance.getEntriesByType("resource").map(x=>({name:x.name,duration:x.duration,transferSize:x.transferSize})).filter(x=>/glb|js/.test(x.name))
+  }));
+  fs.writeFileSync(output+"/diagnostic.json",JSON.stringify({debug,errors},null,2));
+  throw e;
+ }
  assert.equal(await page.locator(".render-ready").count(),1,"3D model did not render");
  await page.screenshot({path:output+"/slide01-desktop.png"});
  const prevText=await page.locator("h1").innerText();
