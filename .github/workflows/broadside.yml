@@ -54,6 +54,7 @@ jobs:
           mkdir -p dist/broadside/three/utils dist/broadside/utils dist/broadside/assets
           cp web/broadside/index.html web/broadside/broadside.css web/broadside/broadside.js dist/broadside/
           cp node_modules/three/build/three.module.js dist/broadside/three/
+          cp node_modules/three/build/three.core.js dist/broadside/three/
           cp node_modules/three/examples/jsm/loaders/GLTFLoader.js dist/broadside/three/
           cp node_modules/three/examples/jsm/utils/BufferGeometryUtils.js dist/broadside/three/utils/
           cp node_modules/three/examples/jsm/utils/SkeletonUtils.js dist/broadside/three/utils/
@@ -69,7 +70,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           p=Path('dist/broadside')
-          required=['index.html','broadside.css','broadside.js','three/three.module.js',
+          required=['index.html','broadside.css','broadside.js','three/three.module.js','three/three.core.js',
                     'three/GLTFLoader.js','utils/BufferGeometryUtils.js',
                     'gsap.min.js','assets/truck.glb','assets/load.glb','assets/forklift.glb',
                     'assets/truck.png','assets/load.png','assets/forklift.png',
