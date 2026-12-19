@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        asset: [truck, handling, safety]
+        asset: [truck, handling, safety, road, operator]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
