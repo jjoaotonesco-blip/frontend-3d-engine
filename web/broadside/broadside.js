@@ -18,13 +18,15 @@ const scenes=[
    {x:62,y:69,title:"Pneus e rodas",body:"Observa o estado geral, danos visíveis e sinais de pressão anormal. A verificação técnica segue o procedimento do operador."},
    {x:48,y:44,title:"Iluminação",body:"Confirma que as luzes e os sinalizadores funcionam. Resolve as anomalias antes da circulação."},
    {x:79,y:59,title:"Acoplamento e documentação",body:"Confirma engates, ligações visíveis, documentação necessária e eventuais avisos do veículo."}]},
- {theme:"ink",name:"CARGA",label:"ESTABILIDADE E MOVIMENTO",
-  title:"a carga<br>move-se.",lead:"Uma carga mal acondicionada pode deslocar-se em travagens, curvas ou manobras. O risco começa dentro do compartimento.",
-  context:"03 — RISCO DE DESLOCAMENTO",meta:"ATRITO · DISTRIBUIÇÃO · ESTABILIDADE",object:"load",
-  caption:"PALETE / VOLUME E CENTRO DE MASSA",camera:[6.5,4.7,7.8],target:[0,1.2,0],zoom:1.02,
+ {theme:"ink",name:"COMPARTIMENTO",label:"O SEMIRREBOQUE POR DENTRO",
+  title:"por dentro<br>do risco.",lead:"Olhar apenas para o exterior não basta. A distribuição da mercadoria e os pontos de fixação começam no interior do semirreboque.",
+  context:"03 — INSPEÇÃO DO COMPARTIMENTO",meta:"ESTRUTURA · FIXAÇÃO · PORTAS",object:"trailer",
+  caption:"SEMIRREBOQUE / CORTE E PORTAS ARTICULADAS",camera:[8.7,4.7,9.3],target:[0,1.28,0],zoom:1.0,
+  animate:true,
   hotspots:[
-   {x:61,y:31,title:"Distribuição da massa",body:"Distribui a carga de acordo com o plano aplicável. A estabilidade da palete não garante por si só a retenção durante a viagem."},
-   {x:67,y:73,title:"Apoios e atrito",body:"Superfícies de contacto, palete e eventual material antiderrapante devem estar em condições adequadas."}]},
+   {x:54,y:50,title:"Calhas de fixação",body:"Identifica pontos e calhas próprios para reter a carga. A seleção do sistema e a capacidade admissível dependem do equipamento e do plano de amarração."},
+   {x:69,y:73,title:"Piso e apoios",body:"Procura danos, obstáculos e materiais soltos. Confirma que a carga terá apoio e distribuição adequados."},
+   {x:80,y:38,title:"Portas e fechos",body:"Antes da abertura, avalia se a mercadoria pode estar apoiada nas portas. Mantém uma posição segura perante cargas potencialmente deslocadas."}]},
  {theme:"fire",name:"AMARRAÇÃO",label:"CINTAS E PONTOS DE ANCORAGEM",
   title:"fixar<br>é pensar.",lead:"A amarração tem de ser planeada, inspecionada e executada com o equipamento adequado. Não basta passar uma cinta por cima.",
   context:"04 — SEGURANÇA DA CARGA",meta:"CINTA · CATRACA · ANCORAGEM",object:"load",
@@ -83,11 +85,12 @@ const safeMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const animMs=safeMotion?0:.8;
 let slide=0,busy=false,scene3D,camera,renderer,clock;
 let look=new THREE.Vector3(0,1,0), models={},mixers={},nowName=null;
-let ready=false;
+let ready=false;const actions={};
 const ambient=new THREE.Color(0xffffff);
 const known={truck:{size:.48,file:"./assets/truck.glb",image:"./assets/truck.png"},
  load:{size:2.08,file:"./assets/load.glb",image:"./assets/load.png"},
- forklift:{size:1.22,file:"./assets/forklift.glb",image:"./assets/forklift.png"}};
+ forklift:{size:1.22,file:"./assets/forklift.glb",image:"./assets/forklift.png"},
+ trailer:{size:.79,file:"./assets/trailer.glb",image:"./assets/trailer.png"}};
 const loader=new GLTFLoader();
 function animateTo(target,vars){
  if(typeof window.gsap!=="undefined" && !safeMotion)
@@ -123,13 +126,17 @@ function initScene(){
       models[name]={group,config,object};
       if(gltf.animations&&gltf.animations.length){
         const mixer=new THREE.AnimationMixer(object);
-        for(const clip of gltf.animations)mixer.clipAction(clip).play();
+        actions[name]=[];
+        for(const clip of gltf.animations){
+         const action=mixer.clipAction(clip);action.setLoop(THREE.LoopOnce,1);
+         action.clampWhenFinished=true;action.play();actions[name].push(action);
+        }
         mixers[name]=mixer;
         mixer.setTime(0);
       }
       if(name===scenes[slide].object)changeModel(name,true);
-      if(Object.keys(models).length===3){ready=true;el.status.textContent="CENA 3D OPERACIONAL";setTimeout(()=>{el.status.style.opacity=0},1600)}
-      el.stage.classList.add("render-ready");
+      if(Object.keys(models).length===Object.keys(known).length){ready=true;el.status.textContent="CENA 3D OPERACIONAL";setTimeout(()=>{el.status.style.opacity=0},1600)}
+      if(name===scenes[slide].object)el.stage.classList.add("render-ready");
     },undefined,(error)=>{
       console.error("Could not load",name,error);
       el.status.textContent="MODO DE IMAGEM / 3D INDISPONÍVEL";
@@ -178,7 +185,10 @@ function changeModel(name,instant=false){
  const dest=current.config.size;
  if(instant||safeMotion)current.group.scale.setScalar(dest);
  else animateTo(current.group.scale,{x:dest,y:dest,z:dest,duration:1.3});
- if(mixers[name])mixers[name].setTime(0);
+ if(mixers[name]){
+  mixers[name].setTime(0);
+  for(const action of (actions[name]||[]))action.reset().play();
+ }
 }
 function closeDetail(){el.detail.classList.remove("open")}
 function showDetail(h,i){
@@ -224,6 +234,7 @@ function setSlide(i,instant=false){
   el.progress.style.width=((i+1)/scenes.length*100)+"%";
   el.visual.textContent=s.caption;el.foot.textContent=s.context;
   el.fallback.src=known[s.object].image;
+  el.stage.classList.toggle("render-ready",Boolean(models[s.object]));
   el.panel.classList.toggle("active",Boolean(s.checklist));
   displayHotspots(s);
   el.previous.disabled=i===0;el.next.disabled=i===scenes.length-1;
