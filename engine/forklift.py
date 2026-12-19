@@ -114,6 +114,17 @@ def build(rev):
         for y in (-.36,0,.36):
             tube("roof longitudinal protection grille",[(-1.06,y,2.405),(.40,y,2.405)],steel,.012)
 
+    if rev>=4:
+        # Visual QA corrective pass: safety beacon, work lamps and visible cab details.
+        cyl("amber hazard beacon base",(-1.06,0,2.44),.093,.055,shadow,32)
+        cyl("amber hazard rotating lens",(-1.06,0,2.52),.079,.112,safety,32)
+        for side in (-1,1):
+            cube("front operator work floodlight",(.57,side*.54,2.27),(.10,.19,.12),glass,.024)
+            cube("rear pedestrian warning light",(-1.15,side*.50,2.25),(.08,.14,.08),red,.017)
+        cube("unbranded equipment identification plate",(-.80,-.721,.98),(.35,.008,.18),steel,.005)
+        for i in range(5):
+            cube("identification microline",(-.88,-.727,.92+i*.029),(.19,.004,.006),shadow,.001)
+
     # Operator controls, no figure (avoids suggesting unsafe seat/posture).
     cube("operator seat mounting pedestal",(-.60,0,1.0),(.38,.48,.36),shadow,.05)
     cube("moulded seat base",(-.72,0,1.27),(.63,.60,.16),leather,.07)
@@ -193,11 +204,12 @@ def output(path,samples,res):
         l=bpy.context.object;l.data.energy=power;l.data.size=size
         l.rotation_euler=(Vector((0,0,1.3))-l.location).to_track_quat("-Z","Y").to_euler()
     bpy.ops.object.camera_add();cam=bpy.context.object;sc.camera=cam
-    cam.data.type="ORTHO";cam.data.ortho_scale=5.75
+    cam.data.type="ORTHO";cam.data.ortho_scale=6.1
     sc.render.engine="CYCLES";sc.cycles.samples=samples;sc.cycles.use_denoising=True
     sc.render.resolution_x=res;sc.render.resolution_y=int(res*9/16)
     sc.render.resolution_percentage=100
     for name,pos in {"hero":(5,-6,4),"front":(8,0,2.3),"side":(0,-8,2.9),"rear":(-8,0,2.4)}.items():
+        cam.data.ortho_scale=6.75 if name in ("front","rear") else 6.1
         cam.location=pos;cam.rotation_euler=(Vector((.35,0,1.33))-cam.location).to_track_quat("-Z","Y").to_euler()
         sc.render.filepath=str((p/(name+".png")).resolve());bpy.ops.render.render(write_still=True)
     print("FORKLIFT_ASSETS",str(p.resolve()))
@@ -205,7 +217,7 @@ def output(path,samples,res):
 if __name__=="__main__":
     a=argparse.ArgumentParser()
     a.add_argument("--out",default="output/forklift")
-    a.add_argument("--revision",type=int,choices=(1,2,3),default=3)
+    a.add_argument("--revision",type=int,choices=(1,2,3,4),default=4)
     a.add_argument("--samples",type=int,default=12)
     a.add_argument("--resolution",type=int,default=960)
     args=a.parse_args();print("FORKLIFT_PARTS",build(args.revision));output(args.out,args.samples,args.resolution)
