@@ -24,8 +24,14 @@ Files: `front.png`, `side.png`, `rear.png`, `isometric.png`. Source first proced
 - **Action taken:** commit `40b354bb` adjusts paint to deep metallic sea green, refines fascia and doors, adds waistline/underrun guards, improves frontal cameras, adds both transparent and opaque studio isometric PNG.
 - **Status:** second model **not approved** on visual quality; a further render and evaluation is required.
 
-## Pass 3
-Pending: repeat review, corrections and visual inspection. No stable quality acceptance before this stage.
+## Pass 3 — 2026-12-19, Actions run 50483784509 (all views inspected)
+- Render/geometry validation passed; a new opaque `isometric-studio.png` image was inspected alongside the transparent front, side, rear and isometric outputs.
+- **Iso/studio:** muted blue-green cab and proper side-underrun construction are clearer. Wheel rims still look like solid discs; vehicle has overly simple, toy-like panel structure relative to the photographed DAF XG/Volvo FH.
+- **Front:** the new tighter camera frame clips the top of the trailer and lower vehicle at the image edges; technically unacceptable for presentation export.
+- **Rear:** rear view also visibly clipped at the top/bottom. Rear doors remain simplistic.
+- **Side:** consistent full truck silhouette; three rear trailer axles and side guards now visible. Headlamp face, tires and recessed hubs remain under-modeled.
+- **Action:** commit `478f6663` adds actual recessed dark wheel wells and metallic rim rings, reduces camera zoom to fit front/rear, adds rear cargo hinges, and implements a PNG alpha bounding-box regression check (strong foreground pixels) to detect crop automatically.
+- **Quality conclusion:** three distinct real visual-review passes with substantive source revisions were completed. The procedural model still does **not** meet the premium realism criterion. It is an improved illustrative draft; v1.0 remains blocked. Fourth corrective render pending test.
 
 ## Quality notes
 Automated Blender/GLB checks and a successful GitHub Action **do not** prove visual quality. TripoSR, Sculta and source-binary parity still require separate evaluation.
