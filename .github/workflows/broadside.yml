@@ -51,7 +51,7 @@ jobs:
           python scripts/validate_trailer.py output/trailer
       - name: Package actual self-hosted Broadside deck
         run: |
-          mkdir -p dist/broadside/three/utils dist/broadside/assets
+          mkdir -p dist/broadside/three/utils dist/broadside/utils dist/broadside/assets
           cp web/broadside/index.html web/broadside/broadside.css web/broadside/broadside.js dist/broadside/
           cp node_modules/three/build/three.module.js dist/broadside/three/
           cp node_modules/three/examples/jsm/loaders/GLTFLoader.js dist/broadside/three/
@@ -70,7 +70,7 @@ jobs:
           from pathlib import Path
           p=Path('dist/broadside')
           required=['index.html','broadside.css','broadside.js','three/three.module.js',
-                    'three/GLTFLoader.js','three/utils/BufferGeometryUtils.js',
+                    'three/GLTFLoader.js','utils/BufferGeometryUtils.js',
                     'gsap.min.js','assets/truck.glb','assets/load.glb','assets/forklift.glb',
                     'assets/truck.png','assets/load.png','assets/forklift.png',
                     'assets/trailer.glb','assets/trailer.png']
