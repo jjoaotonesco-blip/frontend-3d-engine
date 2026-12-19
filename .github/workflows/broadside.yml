@@ -56,8 +56,8 @@ jobs:
           cp node_modules/three/build/three.module.js dist/broadside/three/
           cp node_modules/three/build/three.core.js dist/broadside/three/
           cp node_modules/three/examples/jsm/loaders/GLTFLoader.js dist/broadside/three/
-          cp node_modules/three/examples/jsm/utils/BufferGeometryUtils.js dist/broadside/three/utils/
-          cp node_modules/three/examples/jsm/utils/SkeletonUtils.js dist/broadside/three/utils/
+          cp node_modules/three/examples/jsm/utils/BufferGeometryUtils.js dist/broadside/utils/
+          cp node_modules/three/examples/jsm/utils/SkeletonUtils.js dist/broadside/utils/
           cp node_modules/gsap/dist/gsap.min.js dist/broadside/
           cp output/truck/truck.glb dist/broadside/assets/truck.glb
           cp output/truck/isometric-studio.png dist/broadside/assets/truck.png
