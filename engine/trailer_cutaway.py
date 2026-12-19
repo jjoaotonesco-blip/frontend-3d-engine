@@ -143,7 +143,7 @@ def scene(rev):
    cube("axle hydraulic damper",(xx-.26,side*.81,.60),(.068,.063,.49),metal,.014)
    if rev>=3:
     for i in range(6):
-     cylinder("six-bolt suspension flange",(xx-.31,side*.82,.49+i*.035),.021,.028,metal,12)
+     cylinder("six-bolt suspension flange",(xx-.31,side*.82,.49+i*.035),.021,.028,metal,vertices=12)
  for side in (-1,1):
   cube("rear three-axle mudguard",(2.22,side*1.06,1.11),(2.47,.31,.084),chassis,.036)
   cube("rear underrun red light",(3.46,side*.98,.92),(.12,.27,.12),brake,.02)
