@@ -13,6 +13,7 @@ on:
       - scripts/validate_forklift.py
       - scripts/validate_trailer.py
       - .github/workflows/broadside.yml
+      - scripts/smoke_broadside.mjs
   workflow_dispatch:
 permissions:
   contents: read
@@ -78,6 +79,19 @@ jobs:
               assert path.exists() and path.stat().st_size>100, file
           print('BROAD_SIDE_ASSETS_PACKAGED',sum((p/file).stat().st_size for file in required))
           PY
+      - name: Install Chromium real-browser QA environment
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Test real 3D render and presentation interactions
+        run: node scripts/smoke_broadside.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sst-broadside-browser-screenshots
+          path: output/browser-qa/
+          if-no-files-found: warn
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         if: always()
         with:
