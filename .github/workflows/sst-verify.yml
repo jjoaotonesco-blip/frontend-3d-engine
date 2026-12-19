@@ -1,0 +1,46 @@
+name: SST artifact verification
+'on':
+  workflow_run:
+    workflows: ['SST asset production']
+    types: [completed]
+  workflow_dispatch: {}
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download production outputs
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          path: output
+      - name: Verify model files and render coverage
+        run: |
+          python - <<'PY'
+          import pathlib, struct, json, os
+          root=pathlib.Path('output')
+          expected=['forklift','pallet-jack','pallet-cargo','loading-dock','tanker','extinguisher','pedestrian-crossing','ratchet-strap','cargo-hazards','ppe-worker','driver-station']
+          errors=[]
+          for name in expected:
+              matches=list(root.rglob(name+'.glb'))
+              if not matches:
+                  errors.append(name+': missing GLB')
+                  continue
+              p=matches[0]
+              b=p.read_bytes()
+              if len(b)<20 or b[:4]!=b'glTF' or struct.unpack_from('<I',b,8)[0]!=len(b):
+                  errors.append(name+': invalid GLB')
+              else:
+                  n,t=struct.unpack_from('<II',b,12)
+                  doc=json.loads(b[20:20+n])
+                  if not doc.get('meshes'): errors.append(name+': no meshes')
+              for suffix in ['.blend','-front.png','-side.png','-rear.png','-three-quarter.png']:
+                  if not list(root.rglob(name+suffix)): errors.append(name+': missing '+suffix)
+          report='## SST validation\n\n'+('\n'.join('- '+e for e in errors) if errors else 'All expected files present; visual review still required.')
+          print(report)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(report)
+          raise SystemExit(bool(errors))
+          PY
