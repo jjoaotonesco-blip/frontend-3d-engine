@@ -44,7 +44,7 @@ try{
  await page.locator("#next").click();await page.waitForTimeout(1400);
  assert.notEqual(await page.locator("h1").innerText(),prevText);
  assert.ok(await page.locator(".hotspot").count()>0,"inspection hotspots missing");
- await page.locator(".hotspot").first.click();
+ await page.locator(".hotspot").first().click();
  assert.ok((await page.locator("#detail-title").innerText()).length>4,"hotspot did not open detail");
  await page.screenshot({path:output+"/slide02-hotspot.png"});
  await page.locator("#detail-close").click();
