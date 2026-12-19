@@ -42,8 +42,21 @@ try{
  await page.waitForTimeout(900);
  await page.screenshot({path:output+"/slide01-desktop.png"});
  const nextSlide=async(number)=>{
-   await page.locator("#next").click();
-   await page.waitForFunction(n=>document.querySelector("#counter")?.textContent?.trim()?.startsWith(String(n).padStart(2,"0")),number,{timeout:10000});
+   // The WebGL software renderer can delay a GSAP transition by seconds in CI.
+   // A click during the busy animation is intentionally ignored by the UI.
+   // Retry the real user click, then assert the requested slide number.
+   let reached=false;
+   for(let attempt=0;attempt<3;attempt++){
+     await page.locator("#next").click({timeout:20000});
+     try{
+       await page.waitForFunction(n=>document.querySelector("#counter")?.textContent?.trim()?.startsWith(String(n).padStart(2,"0")),number,{timeout:12000});
+       reached=true;break;
+     }catch(e){
+       if(attempt===2)throw new Error("Slide "+number+" did not open after three user clicks; current: "+await page.locator("#counter").innerText(),{cause:e});
+       await page.waitForTimeout(900);
+     }
+   }
+   assert.ok(reached);
    await page.waitForTimeout(1800);
  };
  const prevText=await page.locator("h1").innerText();
