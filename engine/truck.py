@@ -30,6 +30,36 @@ def pane(name,pts,m):
  o.modifiers.new("glass thickness","SOLIDIFY").thickness=.016
  return o
 
+def cab_body(mat):
+ # Sloped cab silhouette lofted across width; avoids a rectangular toy-cab block.
+ outline=[(-5.44,.95),(-5.52,1.34),(-5.49,2.40),(-5.27,3.47),
+          (-5.09,3.57),(-2.83,3.57),(-2.67,3.38),(-2.67,.91)]
+ n=len(outline)
+ points=[(x,y,z) for y in (-1.215,1.215) for x,z in outline]
+ faces=[tuple(range(n-1,-1,-1)),tuple(range(n,2*n))]
+ faces += [(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
+ mesh=bpy.data.meshes.new("aerodynamic cab hull")
+ mesh.from_pydata(points,[],faces);mesh.update()
+ obj=bpy.data.objects.new("aerodynamic cab body",mesh)
+ bpy.context.collection.objects.link(obj)
+ obj.data.materials.append(mat)
+ bevel=obj.modifiers.new("gently radiused body edges","BEVEL")
+ bevel.width=.145;bevel.segments=5
+ obj.modifiers.new("weighted shading","WEIGHTED_NORMAL")
+ return obj
+
+def wheel_arch(x,side,m):
+ curve=bpy.data.curves.new("wheel arch curve","CURVE")
+ curve.dimensions="3D";curve.bevel_depth=.061;curve.bevel_resolution=4
+ spline=curve.splines.new("POLY")
+ spline.points.add(20)
+ for i,p in enumerate(spline.points):
+  a=math.pi*i/20
+  p.co=(x+.66*math.cos(a),side*1.26,.59+.66*math.sin(a),1)
+ obj=bpy.data.objects.new("sculpted wheel arch trim",curve)
+ bpy.context.collection.objects.link(obj);obj.data.materials.append(m)
+ return obj
+
 def wheel(x,side,rubber,alloy,detail):
  y=side*1.14
  bpy.ops.mesh.primitive_cylinder_add(vertices=64,radius=.54,depth=.34,
@@ -53,48 +83,51 @@ def wheel(x,side,rubber,alloy,detail):
 
 def make(rev):
  bpy.ops.wm.read_factory_settings(use_empty=True)
- ivory=mat("ivory enamel",(.78,.82,.79),.2,.28)
+ ivory=mat("silver blue enamel",(.46,.59,.63),.28,.27)
  cargo=mat("semi-trailer painted panel",(.86,.85,.81),.1,.35)
  rubber=mat("graphite rubber",(.038,.044,.048),0,.88)
  alloy=mat("brushed aluminium",(.53,.58,.60),.77,.27)
- glass=mat("smoked glazing",(.07,.17,.19),.25,.18)
+ glass=mat("smoked glazing",(.025,.055,.075),.25,.13)
  amber=mat("amber safety marker",(1,.40,.08),0,.21)
  red=mat("rear brake light",(.65,.02,.026),0,.23)
  head=mat("headlamp lens",(.9,.95,1),.2,.12)
- cube("cab outer shell",(-4,0,2.14),(2.65,2.43,2.84),ivory,.27)
- cube("cab roof deflector",(-3.45,0,3.54),(1.72,2.48,.29),ivory,.14)
- cube("windscreen gasket",(-5.36,0,3.01),(.09,2.15,1.02),rubber,.06)
- pane("windscreen",[(-5.44,-1,2.51),(-5.32,-1,3.48),(-5.32,1,3.48),(-5.44,1,2.51)],glass)
- cube("windscreen divider",(-5.42,0,3.01),(.07,.046,.99),rubber)
+ cab_body(ivory)
+ cube("cab aerodynamic roof spoiler",(-3.17,0,3.59),(1.05,2.40,.17),ivory,.09)
+ pane("windscreen border",[(-5.51,-1.04,2.48),(-5.29,-1.04,3.52),(-5.29,1.04,3.52),(-5.51,1.04,2.48)],rubber)
+ pane("windscreen",[(-5.535,-.985,2.53),(-5.308,-.985,3.48),(-5.308,.985,3.48),(-5.535,.985,2.53)],glass)
+ cube("windscreen lower sculpted panel",(-5.55,0,2.39),(.09,2.09,.12),ivory,.03)
  for side in (-1,1):
   y=side*1.232
   pane("side glazing",[(-5.05,y,2.59),(-5.03,y,3.37),(-3.42,y,3.37),(-3.32,y,2.59)],glass)
-  cube("door seam",(-3.39,side*1.24,1.92),(.029,.03,1.18),rubber)
+  cube("door seam",(-3.34,side*1.244,1.91),(.025,.033,1.18),rubber)
+  cube("side window pillar",(-4.20,side*1.253,3.00),(.075,.036,.80),ivory,.015)
+  wheel_arch(-3.55,side,ivory)
   cube("door handle",(-3.76,side*1.26,2.20),(.24,.041,.045),alloy,.01)
   cube("cab step",(-4.05,side*1.32,.93),(1.02,.35,.13),alloy,.026)
   cube("mirror arm",(-5.04,side*1.42,2.93),(.12,.48,.07),rubber,.02)
   cube("mirror housing",(-4.96,side*1.69,2.99),(.33,.19,.53),rubber,.08)
   cube("fuel tank",(-1.68,side*.9,.90),(.87,.41,.49),alloy,.11)
   cube("trailer side rail",(2.25,side*1.24,1.42),(8.42,.09,.13),alloy,.01)
-  for x in (-3.55,-1.23,-.52,3.53,5.75):wheel(x,side,rubber,alloy,rev)
+  for x in (-3.55,-.66,4.84,5.78,6.65):wheel(x,side,rubber,alloy,rev)
   if rev>=2:
-   for x in (-1.23,-.52,3.53,5.75):
+   for x in (-.66,4.84,5.78,6.65):
     cube("wheel splash guard",(x,side*1.18,1.15),(1.17,.54,.11),rubber,.035)
  cube("tractor chassis",(-2.39,0,1.0),(5.4,1.20,.31),rubber,.055)
  cube("front bumper",(-5.44,0,1.13),(.23,2.36,.41),rubber,.07)
- cube("radiator grille",(-5.466,0,1.76),(.04,1.69,.55),rubber,.04)
- for z in (1.55,1.67,1.79,1.91):
-  cube("grille metal slat",(-5.50,0,z),(.031,1.64,.027),alloy)
+ cube("large recessed grille",(-5.566,0,1.85),(.08,1.83,.80),rubber,.06)
+ for z in (1.56,1.70,1.84,1.98,2.12):
+  cube("grille metal slat",(-5.623,0,z),(.04,1.78,.036),alloy,.01)
  for side in (-1,1):
-  cube("front headlamp",(-5.548,side*1.03,1.54),(.035,.34,.15),head,.017)
+  cube("headlamp bezel",(-5.54,side*1.08,1.74),(.10,.36,.29),rubber,.045)
+  cube("front headlamp",(-5.618,side*1.08,1.74),(.035,.28,.13),head,.027)
   cube("front indicator",(-5.55,side*1.02,1.37),(.036,.23,.05),amber,.009)
  cube("fifth wheel coupling",(-.62,0,1.24),(.89,1.48,.15),alloy,.09)
  cube("semi trailer cargo shell",(2.55,0,2.71),(8.77,2.5,2.59),cargo,.085)
  cube("trailer lower metal frame",(2.55,0,1.41),(8.77,2.53,.1),alloy,.012)
  cube("trailer roof edge",(2.55,0,4.0),(8.77,2.54,.06),alloy,.01)
- for x in (-1.68,-.46,.76,1.98,3.2,4.42,5.64,6.83):
+ for x in (-1.67,.81,3.50,6.75):
   for side in (-1,1):
-   cube("trailer vertical rib",(x,side*1.265,2.7),(.037,.022,2.41),alloy,.01)
+   cube("trailer panel seam",(x,side*1.265,2.7),(.024,.012,2.41),cargo,.008)
  cube("rear door seam",(6.96,0,2.7),(.045,.047,2.45),rubber)
  for side in (-1,1):
   cube("rear door locking bar",(6.994,side*.68,2.73),(.038,.055,2.30),alloy,.01)
@@ -103,6 +136,7 @@ def make(rev):
    cube("amber trailer reflector",(x,side*1.284,1.49),(.15,.024,.065),amber,.007)
  if rev>=3:
   for side in (-1,1):
+   cube("rear three-axle mudguard",(5.73,side*1.09,1.20),(3.25,.28,.09),rubber,.025)
    for z in (1.96,3.3):
     cube("rear door hinge",(7.017,side*.91,z),(.06,.14,.15),alloy,.01)
   cube("rear under-run bar",(7.08,0,.83),(.13,2.28,.13),alloy,.02)
@@ -124,6 +158,8 @@ def export(out,samples,res):
  scene.cycles.samples=samples;scene.cycles.use_denoising=True
  scene.render.resolution_x=res;scene.render.resolution_y=round(res*9/16)
  scene.render.resolution_percentage=100;scene.render.film_transparent=True
+ bpy.context.view_layer.objects.active=bpy.data.objects.get("studio floor")
+ if bpy.context.view_layer.objects.active: bpy.context.view_layer.objects.active.is_shadow_catcher=True
  target=Vector((.75,0,2.2))
  for name,pos in {"front":(-22,0,7),"side":(0,-22,7),"rear":(25,0,7),"isometric":(-13,-18,12)}.items():
   cam.location=pos;cam.rotation_euler=(target-cam.location).to_track_quat("-Z","Y").to_euler()
