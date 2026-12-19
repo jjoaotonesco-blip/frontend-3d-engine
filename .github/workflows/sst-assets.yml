@@ -2,27 +2,30 @@ name: SST asset production
 'on':
   push:
     paths:
-      - 'production/truck.py'
+      - 'production/**'
       - '.github/workflows/sst-assets.yml'
   workflow_dispatch: {}
 permissions:
   contents: read
 jobs:
   render:
+    strategy:
+      fail-fast: false
+      matrix:
+        asset: [truck, handling]
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Install Blender
-        run: |
-          python -m pip install --only-binary=:all: bpy==4.5.0
+        run: python -m pip install --only-binary=:all: bpy==4.5.0
       - name: Build models
-        run: python production/truck.py
+        run: python production/${{ matrix.asset }}.py
       - uses: actions/upload-artifact@v4
         with:
-          name: sst-truck-pass-1
+          name: sst-${{ matrix.asset }}-pass-1
           path: output/
           if-no-files-found: error
