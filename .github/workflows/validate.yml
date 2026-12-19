@@ -1,0 +1,27 @@
+name: Verify sources
+on:
+  push:
+    branches: [main, develop/frontend-3d-v1]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m compileall -q engine scripts
+      - name: Verify pinned Mat template
+        run: |
+          test -s vendor/frontend-slides/bold-template-pack/templates/mat/design.md
+          grep -q 'Bricolage Grotesque' vendor/frontend-slides/bold-template-pack/templates/mat/design.md
+      - name: Check documentation
+        run: |
+          test -s SKILL.md
+          test -s AGENTS.md
+          test -s docs/STATUS.md

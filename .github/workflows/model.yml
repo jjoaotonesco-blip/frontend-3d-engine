@@ -1,0 +1,39 @@
+name: Truck CPU modeling
+on:
+  push:
+    branches: [develop/frontend-3d-v1]
+    paths:
+      - "engine/**"
+      - "scripts/validate_assets.py"
+      - ".github/workflows/model.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-model.txt
+      - name: Blender bpy 4.5 in CPU mode
+        run: python -m pip install --only-binary=:all: -r requirements-model.txt
+      - name: Create procedural geometry and renders
+        run: python engine/truck.py --out output/revision-${{ matrix.revision }} --revision ${{ matrix.revision }} --samples 12 --resolution 960
+      - name: Validate artifacts
+        run: python scripts/validate_assets.py output/revision-${{ matrix.revision }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: truck-revision-${{ matrix.revision }}
+          path: output/revision-${{ matrix.revision }}/
+          retention-days: 14
+          if-no-files-found: warn
