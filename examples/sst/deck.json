@@ -1,0 +1,73 @@
+{
+  "title": "Segurança e Saúde no Trabalho no Transporte de Mercadorias",
+  "subtitle": "Formação prática | Demonstração técnica",
+  "slides": [
+    {
+      "type": "cover",
+      "kicker": "FORMAÇÃO SST · TRANSPORTE",
+      "title": "Segurança começa antes da viagem.",
+      "body": "Prevenção no transporte de mercadorias — do planeamento ao cais de descarga.",
+      "note": "Demonstração de design. Conteúdo técnico sujeito a validação pelo formador.",
+      "visual": "truck"
+    },
+    {
+      "type": "light",
+      "kicker": "01 / PREPARAÇÃO",
+      "title": "Antes de arrancar",
+      "body": "Uma verificação consistente reduz falhas evitáveis.",
+      "items": [
+        "Estado dos pneus, luzes e travões",
+        "Fixação e distribuição da carga",
+        "Acondicionamento e acessos seguros",
+        "Documentação e percurso planeado"
+      ],
+      "note": "Adaptar a lista ao veículo, carga e avaliação de riscos."
+    },
+    {
+      "type": "technical",
+      "kicker": "02 / INTERAÇÃO HOMEM–MÁQUINA",
+      "title": "Pontos cegos. Risco real.",
+      "body": "Separar percursos de peões e veículos e confirmar a visibilidade antes de manobrar.",
+      "items": [
+        "Sinalização e zonas de exclusão",
+        "Contactos visuais antes da aproximação",
+        "Auxílio à manobra quando previsto"
+      ],
+      "note": "As posições no modelo 3D são ilustrativas; não definem distâncias regulamentares.",
+      "visual": "truck"
+    },
+    {
+      "type": "dark",
+      "kicker": "03 / OPERAÇÃO",
+      "title": "Carga e descarga",
+      "body": "Uma sequência segura é mais importante do que a velocidade.",
+      "items": [
+        "Imobilizar e estabilizar o veículo",
+        "Controlar acessos e circulação",
+        "Verificar equipamento de movimentação",
+        "Conferir carga e fechos antes da partida"
+      ],
+      "note": "Confirmar procedimentos operacionais específicos da instalação."
+    },
+    {
+      "type": "light",
+      "kicker": "04 / FATORES HUMANOS",
+      "title": "A fadiga também é um perigo.",
+      "body": "Planeamento, pausas e comunicação são medidas preventivas essenciais.",
+      "items": [
+        "Reconhecer sinais de sonolência",
+        "Cumprir períodos de descanso aplicáveis",
+        "Comunicar condições inseguras",
+        "Evitar tarefas críticas quando fatigado"
+      ],
+      "note": "Sem substituir formação, avaliação de riscos ou regras legais específicas."
+    },
+    {
+      "type": "closing",
+      "kicker": "PRINCÍPIO CENTRAL",
+      "title": "Prevenir. Verificar. Comunicar.",
+      "body": "Segurança construída em cada decisão.",
+      "note": "Exemplo demonstrativo de apresentação; não substitui procedimentos oficiais."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+name: Export editable SST demo
+on:
+  push:
+    branches:
+      - develop/frontend-3d-v1
+    paths:
+      - web/**
+      - examples/**
+      - scripts/export_pptx.cjs
+      - scripts/export_pdf.py
+      - scripts/validate_deck.py
+      - scripts/build_web.mjs
+      - package.json
+      - .github/workflows/export.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned dependencies
+        run: |
+          npm install --no-audit --no-fund
+          python -m pip install PyMuPDF==1.26.7
+      - name: Build offline HTML
+        run: node scripts/build_web.mjs
+      - name: Export editable PPTX and vector PDF
+        run: |
+          node scripts/export_pptx.cjs
+          python scripts/export_pdf.py
+      - name: Validate slide counts and native text
+        run: python scripts/validate_deck.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sst-mat-static-exports
+          path: |
+            dist/
+            output/exports/
+          if-no-files-found: error
+          retention-days: 14
