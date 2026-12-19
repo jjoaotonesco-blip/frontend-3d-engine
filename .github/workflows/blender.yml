@@ -13,15 +13,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender Python module
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libgl1 libx11-6 libxi6 libxrender1 libxfixes3 libxkbcommon0
-          curl --fail --location --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
-          tar -xf /tmp/blender.tar.xz -C /tmp
-          /tmp/blender-4.5.0-linux-x64/blender --version
+          python -m pip install --only-binary=:all: bpy==4.5.0
+          python -c "import bpy; print(bpy.app.version_string)"
       - name: Render and export
-        run: /tmp/blender-4.5.0-linux-x64/blender --background --factory-startup --python-exit-code 1 --python benchmark.py
+        run: python benchmark.py
       - uses: actions/upload-artifact@v4
         with:
           name: blender-benchmark
