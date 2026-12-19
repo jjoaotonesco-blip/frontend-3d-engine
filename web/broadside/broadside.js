@@ -87,10 +87,10 @@ let slide=0,busy=false,scene3D,camera,renderer,clock;
 let look=new THREE.Vector3(0,1,0), models={},mixers={},nowName=null;
 let ready=false;const actions={};
 const ambient=new THREE.Color(0xffffff);
-const known={truck:{size:.48,file:"./assets/truck.glb",image:"./assets/truck.png"},
- load:{size:2.08,file:"./assets/load.glb",image:"./assets/load.png"},
- forklift:{size:1.22,file:"./assets/forklift.glb",image:"./assets/forklift.png"},
- trailer:{size:.79,file:"./assets/trailer.glb",image:"./assets/trailer.png"}};
+const known={truck:{size:.64,file:"./assets/truck.glb",image:"./assets/truck.png"},
+ load:{size:2.35,file:"./assets/load.glb",image:"./assets/load.png"},
+ forklift:{size:1.85,file:"./assets/forklift.glb",image:"./assets/forklift.png"},
+ trailer:{size:.9,file:"./assets/trailer.glb",image:"./assets/trailer.png"}};
 const loader=new GLTFLoader();
 function animateTo(target,vars){
  if(typeof window.gsap!=="undefined" && !safeMotion)
