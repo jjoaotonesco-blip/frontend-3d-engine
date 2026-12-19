@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        revision: [1, 2, 3]
+        revision: [4]
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -30,8 +30,8 @@ jobs:
       - name: Render detailed original secured-load model
         run: python engine/secured_load.py --out output/load-r0${{ matrix.revision }} --revision ${{ matrix.revision }} --samples 12 --resolution 960
       - name: Validate GLB and native Blender source
-        if: matrix.revision == 3
-        run: python scripts/validate_load.py output/load-r03
+        if: matrix.revision == 4
+        run: python scripts/validate_load.py output/load-r04
       - uses: actions/upload-artifact@v4
         if: always()
         with:
