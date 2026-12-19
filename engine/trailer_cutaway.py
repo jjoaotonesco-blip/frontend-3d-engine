@@ -158,6 +158,20 @@ def scene(rev):
    cube("high-visibility chevron rear edge",(3.48,side*1.22,1.82),(.043,.047,1.64),reflector,.012)
    for z in (1.63,2.45):
     cube("upper cargo restraint fixture",(2.94,side*.97,z),(.11,.17,.10),warm,.013)
+ if rev>=4:
+  # Added after four-view inspection: extra mechanical detail at support/landing stage.
+  for side in (-1,1):
+   yy=side*.82
+   cube("telescopic landing leg upper channel",(-1.88,yy,.60),(.18,.16,.68),chassis,.019)
+   cube("telescopic support inner ram",(-1.88,yy,.23),(.10,.10,.46),metal,.012)
+   cube("folding landing shoe",(-1.88,yy,.10),(.45,.37,.065),chassis,.019)
+   cylinder("landing gearbox casing",(-1.91,side*.95,.68),.086,.16,metal,(math.pi/2,0,0))
+   path("landing gear crank handle",[(-1.91,side*1.03,.69),(-1.77,side*1.15,.69),
+      (-1.77,side*1.15,.55)],metal,.025)
+  for xx in (-2.67,-1.69,-.70,.30,1.28,2.38):
+   cube("internal lower anti-scuff wall batten",(xx,1.10,1.46),(.10,.068,.66),floor,.014)
+  for xx in (-2.90,2.90):
+   cube("rear cargo floor transverse anti-slip edge",(xx,0,1.13),(.057,2.17,.017),metal,.007)
  return len(bpy.data.objects)
 
 def output(dst,revision,samples,res):
@@ -181,6 +195,7 @@ def output(dst,revision,samples,res):
           "door-open":(10,-6,5),"roof-frame":(0,-5,13)}
  for name,pos in cameras.items():
   s.frame_set(80 if name=="door-open" else 1)
+  cam.data.ortho_scale=11.6 if name=="door-open" else 9.6
   cam.location=pos;cam.rotation_euler=(Vector((0,0,1.7))-cam.location).to_track_quat("-Z","Y").to_euler()
   s.render.filepath=str((d/(name+".png")).resolve());bpy.ops.render.render(write_still=True)
  print("SST_TRAILER_OUTPUT",d.resolve())
@@ -188,7 +203,7 @@ def output(dst,revision,samples,res):
 if __name__=="__main__":
  p=argparse.ArgumentParser()
  p.add_argument("--out",default="output/trailer")
- p.add_argument("--revision",type=int,choices=(1,2,3),default=3)
+ p.add_argument("--revision",type=int,choices=(1,2,3,4),default=4)
  p.add_argument("--samples",type=int,default=10)
  p.add_argument("--resolution",type=int,default=960)
  a=p.parse_args();print("TRAILER_OBJECTS",scene(a.revision));output(a.out,a.revision,a.samples,a.resolution)
