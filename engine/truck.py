@@ -83,10 +83,10 @@ def wheel(x,side,rubber,alloy,detail):
 
 def make(rev):
  bpy.ops.wm.read_factory_settings(use_empty=True)
- ivory=mat("silver blue enamel",(.46,.59,.63),.28,.27)
+ ivory=mat("deep sea-green metal enamel",(.22,.37,.39),.37,.25)
  cargo=mat("semi-trailer painted panel",(.86,.85,.81),.1,.35)
- rubber=mat("graphite rubber",(.038,.044,.048),0,.88)
- alloy=mat("brushed aluminium",(.53,.58,.60),.77,.27)
+ rubber=mat("graphite rubber",(.024,.028,.029),0,.80)
+ alloy=mat("brushed aluminium",(.40,.44,.47),.78,.26)
  glass=mat("smoked glazing",(.025,.055,.075),.25,.13)
  amber=mat("amber safety marker",(1,.40,.08),0,.21)
  red=mat("rear brake light",(.65,.02,.026),0,.23)
@@ -98,10 +98,13 @@ def make(rev):
  cube("windscreen lower sculpted panel",(-5.55,0,2.39),(.09,2.09,.12),ivory,.03)
  for side in (-1,1):
   y=side*1.232
-  pane("side glazing",[(-5.05,y,2.59),(-5.03,y,3.37),(-3.42,y,3.37),(-3.32,y,2.59)],glass)
+  pane("side glazing",[(-5.05,y,2.57),(-5.04,y,3.37),(-3.52,y,3.37),(-3.34,y,2.62)],glass)
   cube("door seam",(-3.34,side*1.244,1.91),(.025,.033,1.18),rubber)
   cube("side window pillar",(-4.20,side*1.253,3.00),(.075,.036,.80),ivory,.015)
   wheel_arch(-3.55,side,ivory)
+  cube("slim metallic waistline",(-3.53,side*1.257,2.37),(1.56,.024,.038),alloy,.01)
+  cube("aerodynamic door sill",(-4.19,side*1.268,1.28),(.82,.08,.14),ivory,.047)
+  cube("rear cab intake",(-2.87,side*1.245,2.85),(.12,.035,.28),rubber,.019)
   cube("door handle",(-3.76,side*1.26,2.20),(.24,.041,.045),alloy,.01)
   cube("cab step",(-4.05,side*1.32,.93),(1.02,.35,.13),alloy,.026)
   cube("mirror arm",(-5.04,side*1.42,2.93),(.12,.48,.07),rubber,.02)
@@ -113,18 +116,30 @@ def make(rev):
    for x in (-.66,4.84,5.78,6.65):
     cube("wheel splash guard",(x,side*1.18,1.15),(1.17,.54,.11),rubber,.035)
  cube("tractor chassis",(-2.39,0,1.0),(5.4,1.20,.31),rubber,.055)
- cube("front bumper",(-5.44,0,1.13),(.23,2.36,.41),rubber,.07)
+ cube("front bumper",(-5.50,0,1.09),(.22,2.42,.37),rubber,.09)
+ cube("aerodynamic chin under grille",(-5.60,0,1.33),(.12,1.78,.12),ivory,.035)
+ cube("upper front fascia",(-5.56,0,2.37),(.12,1.86,.19),ivory,.055)
  cube("large recessed grille",(-5.566,0,1.85),(.08,1.83,.80),rubber,.06)
  for z in (1.56,1.70,1.84,1.98,2.12):
   cube("grille metal slat",(-5.623,0,z),(.04,1.78,.036),alloy,.01)
  for side in (-1,1):
   cube("headlamp bezel",(-5.54,side*1.08,1.74),(.10,.36,.29),rubber,.045)
   cube("front headlamp",(-5.618,side*1.08,1.74),(.035,.28,.13),head,.027)
-  cube("front indicator",(-5.55,side*1.02,1.37),(.036,.23,.05),amber,.009)
+  cube("front indicator",(-5.612,side*1.03,1.38),(.034,.32,.045),amber,.009)
+  cube("upper LED light bar",(-5.61,side*1.10,1.86),(.044,.30,.037),head,.008)
  cube("fifth wheel coupling",(-.62,0,1.24),(.89,1.48,.15),alloy,.09)
+ for side in (-1,1):
+  cube("tractor side fairing",(-1.48,side*1.23,1.05),(.73,.09,.38),ivory,.06)
  cube("semi trailer cargo shell",(2.55,0,2.71),(8.77,2.5,2.59),cargo,.085)
  cube("trailer lower metal frame",(2.55,0,1.41),(8.77,2.53,.1),alloy,.012)
  cube("trailer roof edge",(2.55,0,4.0),(8.77,2.54,.06),alloy,.01)
+ for side in (-1,1):
+  cube("subtle graphic upper band",(2.57,side*1.275,3.82),(8.52,.024,.16),ivory,.012)
+  cube("loading deck reflectance stripe",(2.55,side*1.28,1.64),(8.50,.032,.055),alloy,.008)
+  for z in (.76,1.03):
+   cube("under-run side guard",(1.52,side*1.20,z),(3.38,.085,.075),alloy,.015)
+  for x in (.12,2.90):
+   cube("under-run vertical stanchion",(x,side*1.20,.91),(.085,.085,.52),alloy,.01)
  for x in (-1.67,.81,3.50,6.75):
   for side in (-1,1):
    cube("trailer panel seam",(x,side*1.265,2.7),(.024,.012,2.41),cargo,.008)
@@ -161,10 +176,20 @@ def export(out,samples,res):
  bpy.context.view_layer.objects.active=bpy.data.objects.get("studio floor")
  if bpy.context.view_layer.objects.active: bpy.context.view_layer.objects.active.is_shadow_catcher=True
  target=Vector((.75,0,2.2))
- for name,pos in {"front":(-22,0,7),"side":(0,-22,7),"rear":(25,0,7),"isometric":(-13,-18,12)}.items():
+ for name,pos in {"front":(-22,0,5),"side":(0,-22,7),"rear":(25,0,5),"isometric":(-13,-18,12)}.items():
+  cam.data.ortho_scale=6.2 if name in ("front","rear") else (15.8 if name=="isometric" else 16.5)
   cam.location=pos;cam.rotation_euler=(target-cam.location).to_track_quat("-Z","Y").to_euler()
   scene.render.filepath=str((out/(name+".png")).resolve())
   bpy.ops.render.render(write_still=True)
+ # Also render one inspectable studio view, preserving alpha PNGs for slides.
+ scene.render.film_transparent=False
+ floor=bpy.data.objects.get("studio floor")
+ if floor: floor.is_shadow_catcher=False
+ cam.data.ortho_scale=15.8
+ cam.location=(-13,-18,12)
+ cam.rotation_euler=(target-cam.location).to_track_quat("-Z","Y").to_euler()
+ scene.render.filepath=str((out/"isometric-studio.png").resolve())
+ bpy.ops.render.render(write_still=True)
  bpy.ops.wm.save_as_mainfile(filepath=str((out/"truck.blend").resolve()))
  print("MODEL_OUTPUT",out.resolve())
 
