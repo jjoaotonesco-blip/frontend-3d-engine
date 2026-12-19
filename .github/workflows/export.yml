@@ -31,6 +31,9 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           python -m pip install PyMuPDF==1.26.7
+          python -m pip install --only-binary=:all: bpy==4.5.0
+      - name: Create illustrative model for exported 3D and PNG fallback
+        run: python engine/truck.py --out output/truck --revision 3 --samples 8 --resolution 960
       - name: Build offline HTML
         run: node scripts/build_web.mjs
       - name: Export editable PPTX and vector PDF
