@@ -5,6 +5,7 @@ on:
       - develop/frontend-3d-v1
     paths:
       - scripts/smoke_broadside.mjs
+      - web/broadside/**
       - .github/workflows/browser-qa.yml
   workflow_dispatch:
 permissions:
@@ -29,6 +30,8 @@ jobs:
           run-id: 50493450185
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: dist/broadside/
+      - name: Apply latest editable Broadside UI over vetted GLB assets
+        run: cp web/broadside/index.html web/broadside/broadside.css web/broadside/broadside.js dist/broadside/
       - name: Correct third-party relative helper import location
         run: |
           mkdir -p dist/broadside/utils
