@@ -9,7 +9,7 @@ This is a **development branch**, not the v1.0 release.
 - Original v0.3 archive exists in the chat's recovered local working area, but it has not been committed and is not part of this GitHub repo. Do not say it has been published.
 
 ## In progress / not verified
-- Exact byte equality of original recovered Mat and upstream pinned Mat; inspect and compare before claiming exact recovery.
+- Original Mat `design.md` **verified byte-for-byte identical** to upstream at commit `9906a34d640d2111f724544cbc50f7f130569ae1`: local `git hash-object` and GitHub blob SHA are both `728438085849f79376cb7352ef8c7071390f7b41`. Other recovered files have not been compared individually.
 - No three-pass, reference-based visual benchmark truck approval.
 - No successful new modular workflow execution demonstrated yet.
 - HTML interactive Three.js integration, PptxGenJS editability, PDF screenshot checks and full SST deck pending acceptance testing.
@@ -21,3 +21,9 @@ Do not store heavyweight or platform-specific Blender/Sculta binaries. Blender i
 
 ## Next steps
 Run CI on development branch; inspect all generated artifacts; perform three genuine visible revisions on a realistic articulated truck; complete exported SST demo and only then promote stable release.
+## Implementation evidence (2026-12-19, ongoing)
+- GitHub Actions model run [50483176118](https://github.com/jjoaotonesco-blip/frontend-3d-engine/actions/runs/50483176118) **passed** with .blend, .glb and front/side/rear/isometric PNG artifacts. Later run [50483784509](https://github.com/jjoaotonesco-blip/frontend-3d-engine/actions/runs/50483784509) **passed** refined model. This verifies remote execution only, not premium geometry.
+- Three independent rendered visual inspection / code revision cycles are recorded in [TRUCK_REVIEW.md](TRUCK_REVIEW.md). Fourth framing correction is pending review. Premium-truck criteria **not met**.
+- GitHub Actions [50483570101](https://github.com/jjoaotonesco-blip/frontend-3d-engine/actions/runs/50483570101) **passed** export of six-slide demonstrative SST deck in HTML, editable-text PPTX and static PDF. Browser/WebGL end-to-end rendering and all-slide overlay-free certification **not yet established**.
+- Original user-provided SST presentation was not available as raw bytes in the build. Synthetic content is marked illustrative.
+- Sculta and TripoSR alternative-engine evaluation pending, and no stable v1.0 release has been created.
