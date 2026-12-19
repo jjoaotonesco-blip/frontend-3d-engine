@@ -6,3 +6,5 @@
 - Blender's bpy Python wheel is **not** stored in the repository; install at runtime according to its upstream license.
 - No automatically scraped 3D model or visual reference is licensed for redistribution merely because it is publicly viewable. Record specific asset URL, author, license, download date, alterations and usage rights in future asset manifests.
 - The v0.3 ZIP is treated as an input artifact; not publicly committed until provenance and redistribution have been reviewed.
+- Sculta 0.4.7 was tested locally using the recovered archive's x86_64 executable. The recovered `engine/LICENSE` contains GPL-3.0. The optional CLI executable is not checked into this repository; separate deployment must comply with its license and include notices/source obligations as applicable. Sculta model script itself is original demonstration geometry.
+- Optional TripoSR CPU reconstruction is **not** a production dependency; no pretrained weights or large GPU/CPU binaries are committed.

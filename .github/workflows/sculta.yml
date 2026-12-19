@@ -1,0 +1,23 @@
+name: Sculta technical diagram (experimental)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install GPL Sculta CLI (not committed)
+        run: npm install --no-save --ignore-scripts sculta-3d@0.4.7
+      - name: Procedural bracket GLB + orthographic montage
+        run: node_modules/.bin/sculta eval --strict --scene --out output/sculta/bracket.glb --render output/sculta/bracket.png --size 640 examples/geometry/technical-bracket.sculta
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sculta-technical-bracket
+          path: output/sculta/
+          if-no-files-found: error
