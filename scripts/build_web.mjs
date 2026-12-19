@@ -16,6 +16,7 @@ for(const [to,from] of Object.entries(files)){
  fs.mkdirSync(path.dirname(target),{recursive:true});
  fs.copyFileSync(path.join(base,from),target);
 }
+fs.copyFileSync(path.join("node_modules","gsap","dist","gsap.min.js"),path.join(out,"gsap.min.js"));
 const asset="output/truck/truck.glb";
 if(fs.existsSync(asset))fs.copyFileSync(asset,path.join(out,"assets/truck.glb"));
 console.log("HTML files created in dist/; no network required at runtime.");

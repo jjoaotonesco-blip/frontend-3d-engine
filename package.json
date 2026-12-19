@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "three": "0.187.0",
-    "pptxgenjs": "3.12.0"
+    "pptxgenjs": "3.12.0",
+    "gsap": "3.14.2"
   }
 }

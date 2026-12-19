@@ -11,6 +11,10 @@
   if(i<0||i>=slides.length)return;
   slides[current].classList.remove("current");
   current=i;slides[i].classList.add("current");
+  if(window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+   const main=slides[i].querySelector(".content");
+   if(main) window.gsap.fromTo(main,{autoAlpha:0,y:18},{autoAlpha:1,y:0,duration:.38,ease:"power2.out"});
+  }
   document.getElementById("counter").textContent=String(i+1).padStart(2,"0")+" / "+String(slides.length).padStart(2,"0");
   for(const viewer of viewers)viewer.renderIfVisible();
  }

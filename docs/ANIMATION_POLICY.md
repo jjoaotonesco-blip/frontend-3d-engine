@@ -1,0 +1,3 @@
+# GSAP transition policy
+
+Use GSAP pinned npm dependency for brief, advancing-slide entrance transitions (0.38 s) and no continuous spinning. All animations are driven by user slide navigation. Users with `prefers-reduced-motion: reduce` receive no animated entrances. The static HTML/CSS fallback requires no GSAP or WebGL for basic slide reading. GSAP's redistributed package license must be checked before release; the npm dependency here does not embed the original recovered ZIP distribution. Native PowerPoint cannot reproduce arbitrary DOM/Three.js animations and intentionally exports static 3D images, preserving text and diagrams as native editable elements.
