@@ -68,7 +68,13 @@ def wheel(x,side,rubber,alloy,detail):
  bevel=o.modifiers.new("soft tire edge","BEVEL");bevel.width=.05;bevel.segments=3
  bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=.31,depth=.035,
   location=(x,side*1.33,.58),rotation=(math.pi/2,0,0))
- bpy.context.object.name="alloy wheel";bpy.context.object.data.materials.append(alloy)
+ bpy.context.object.name="recessed wheel well";bpy.context.object.data.materials.append(rubber)
+ bpy.ops.mesh.primitive_torus_add(major_segments=64,minor_segments=12,
+  major_radius=.265,minor_radius=.018,location=(x,side*1.352,.58),rotation=(math.pi/2,0,0))
+ bpy.context.object.name="polished alloy rim ring";bpy.context.object.data.materials.append(alloy)
+ bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=.122,depth=.055,
+  location=(x,side*1.361,.58),rotation=(math.pi/2,0,0))
+ bpy.context.object.name="raised wheel central hub";bpy.context.object.data.materials.append(alloy)
  if detail>=2:
   for i in range(8):
    a=math.tau*i/8
@@ -155,6 +161,10 @@ def make(rev):
    for z in (1.96,3.3):
     cube("rear door hinge",(7.017,side*.91,z),(.06,.14,.15),alloy,.01)
   cube("rear under-run bar",(7.08,0,.83),(.13,2.28,.13),alloy,.02)
+  for side in (-1,1):
+   for z in (1.69,2.12,2.59,3.10):
+    cube("rear cargo door hinge",(7.05,side*.95,z),(.11,.12,.075),alloy,.013)
+   cube("rear conspicuity panel",(7.075,side*.82,1.56),(.035,.31,.05),amber,.009)
 
 def export(out,samples,res):
  out=Path(out);out.mkdir(parents=True,exist_ok=True)
@@ -177,7 +187,7 @@ def export(out,samples,res):
  if bpy.context.view_layer.objects.active: bpy.context.view_layer.objects.active.is_shadow_catcher=True
  target=Vector((.75,0,2.2))
  for name,pos in {"front":(-22,0,5),"side":(0,-22,7),"rear":(25,0,5),"isometric":(-13,-18,12)}.items():
-  cam.data.ortho_scale=6.2 if name in ("front","rear") else (15.8 if name=="isometric" else 16.5)
+  cam.data.ortho_scale=9.4 if name in ("front","rear") else (15.8 if name=="isometric" else 16.5)
   cam.location=pos;cam.rotation_euler=(target-cam.location).to_track_quat("-Z","Y").to_euler()
   scene.render.filepath=str((out/(name+".png")).resolve())
   bpy.ops.render.render(write_still=True)
