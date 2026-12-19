@@ -8,11 +8,7 @@ name: SST asset production
 permissions:
   contents: read
 jobs:
-  render:
-    strategy:
-      fail-fast: false
-      matrix:
-        asset: [truck, handling, safety, road, operator]
+  truck:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -23,9 +19,77 @@ jobs:
       - name: Install Blender
         run: python -m pip install --only-binary=:all: bpy==4.5.0
       - name: Build models
-        run: python production/${{ matrix.asset }}.py
+        run: python production/truck.py
       - uses: actions/upload-artifact@v4
         with:
-          name: sst-${{ matrix.asset }}-pass-1
+          name: sst-truck-pass-1
+          path: output/
+          if-no-files-found: error
+  handling:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender
+        run: python -m pip install --only-binary=:all: bpy==4.5.0
+      - name: Build models
+        run: python production/handling.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sst-handling-pass-1
+          path: output/
+          if-no-files-found: error
+  safety:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender
+        run: python -m pip install --only-binary=:all: bpy==4.5.0
+      - name: Build models
+        run: python production/safety.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sst-safety-pass-1
+          path: output/
+          if-no-files-found: error
+  road:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender
+        run: python -m pip install --only-binary=:all: bpy==4.5.0
+      - name: Build models
+        run: python production/road.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sst-road-pass-1
+          path: output/
+          if-no-files-found: error
+  operator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender
+        run: python -m pip install --only-binary=:all: bpy==4.5.0
+      - name: Build models
+        run: python production/operator.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sst-operator-pass-1
           path: output/
           if-no-files-found: error
