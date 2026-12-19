@@ -131,13 +131,24 @@ def scene(revision):
 
     # The translucent wrap is separately addressable and can be faded in the viewer.
     if revision>=2:
-        film=block("STRETCH_WRAP_FADE_IN",(0,0,.83),(1.178,.777,1.00),wrap,.022)
-        film.hide_render=False
-        film.display_type="TEXTURED"
-        for z in (.47,.63,.79,.95,1.11):
-            path("stretch film overlapping seam",[
-                (-.587,-.389,z),(.587,-.389,z),(.587,.389,z),
-                (-.587,.389,z),(-.587,-.389,z)],wrap,.0025)
+        if revision>=4:
+            # Visual QA: full transmissive cube in r02/r03 hid carton printing.
+            # Replace with film overlap seams + narrow edge strips: keeps cargo legible.
+            for x in (-.585,.585):
+                for y in (-.389,.389):
+                    block("STRETCH_WRAP_CLEAR_CORNER_STRIP",(x,y,.825),(.014,.014,.99),wrap,.005)
+            for z in (.47,.63,.79,.95,1.11,1.26):
+                path("stretch film fine circumferential seam",[
+                    (-.587,-.389,z),(.587,-.389,z),(.587,.389,z),
+                    (-.587,.389,z),(-.587,-.389,z)],wrap,.0015)
+        else:
+            film=block("STRETCH_WRAP_FADE_IN",(0,0,.83),(1.178,.777,1.00),wrap,.022)
+            film.hide_render=False
+            film.display_type="TEXTURED"
+            for z in (.47,.63,.79,.95,1.11):
+                path("stretch film overlapping seam",[
+                    (-.587,-.389,z),(.587,-.389,z),(.587,.389,z),
+                    (-.587,.389,z),(-.587,-.389,z)],wrap,.0025)
 
     # Two crosswise over-the-top restraints. Separate parts support sequential reveal.
     # Belt anchors are schematic only: no inferred safe capacity or load-angle claim.
@@ -234,7 +245,7 @@ def produce(out,rev,samples,width):
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("--out",default="output/load")
-    ap.add_argument("--revision",type=int,choices=(1,2,3),default=3)
+    ap.add_argument("--revision",type=int,choices=(1,2,3,4),default=4)
     ap.add_argument("--samples",type=int,default=16)
     ap.add_argument("--resolution",type=int,default=960)
     args=ap.parse_args()
