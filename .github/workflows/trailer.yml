@@ -1,0 +1,41 @@
+name: SST articulated semitrailer / Blender CPU
+on:
+  push:
+    branches:
+      - develop/frontend-3d-v1
+    paths:
+      - engine/trailer_cutaway.py
+      - scripts/validate_trailer.py
+      - .github/workflows/trailer.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trailer:
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender CPU module
+        run: |
+          python -m pip install --only-binary=:all: -r requirements-model.txt
+          python -c "import bpy; print(bpy.app.version_string)"
+      - name: Generate semi-trailer detailed model
+        run: python engine/trailer_cutaway.py --out output/trailer-r0${{ matrix.revision }} --revision ${{ matrix.revision }} --samples 10 --resolution 960
+      - name: Validate GLB and 5 renders
+        if: matrix.revision == 3
+        run: python scripts/validate_trailer.py output/trailer-r03
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sst-trailer-r0${{ matrix.revision }}
+          path: output/trailer-r0${{ matrix.revision }}/
+          if-no-files-found: warn
+          retention-days: 14
