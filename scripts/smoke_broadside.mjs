@@ -39,20 +39,31 @@ try{
   throw e;
  }
  assert.equal(await page.locator(".render-ready").count(),1,"3D model did not render");
+ await page.waitForTimeout(900);
  await page.screenshot({path:output+"/slide01-desktop.png"});
+ const nextSlide=async(number)=>{
+   await page.locator("#next").click();
+   await page.waitForFunction(n=>document.querySelector("#counter")?.textContent?.trim()?.startsWith(String(n).padStart(2,"0")),number,{timeout:10000});
+   await page.waitForTimeout(1800);
+ };
  const prevText=await page.locator("h1").innerText();
- await page.locator("#next").click();await page.waitForTimeout(1400);
+ await nextSlide(2);
  assert.notEqual(await page.locator("h1").innerText(),prevText);
  assert.ok(await page.locator(".hotspot").count()>0,"inspection hotspots missing");
  await page.locator(".hotspot").first().click();
  assert.ok((await page.locator("#detail-title").innerText()).length>4,"hotspot did not open detail");
  await page.screenshot({path:output+"/slide02-hotspot.png"});
  await page.locator("#detail-close").click();
- for(let i=0;i<2;i++){await page.locator("#next").click();await page.waitForTimeout(1100)}
+ await nextSlide(3);
+ await page.screenshot({path:output+"/slide03-trailer.png"});
+ await nextSlide(4);
  await page.screenshot({path:output+"/slide04-load.png"});
- for(let i=0;i<2;i++){await page.locator("#next").click();await page.waitForTimeout(1100)}
+ await nextSlide(5);
+ await page.screenshot({path:output+"/slide05-forklift.png"});
+ await nextSlide(6);
  await page.screenshot({path:output+"/slide06-forklift.png"});
- for(let i=0;i<2;i++){await page.locator("#next").click();await page.waitForTimeout(1100)}
+ await nextSlide(7);
+ await nextSlide(8);
  assert.equal(await page.locator("#check-panel.active").count(),1,"final checklist not visible");
  assert.equal(await page.locator("#checks label").count(),5);
  for(const box of await page.locator("#checks input").all())await box.check();
@@ -62,7 +73,7 @@ try{
  await page.screenshot({path:output+"/slide08-mobile.png",fullPage:true});
  assert.ok(await page.locator("#next").isDisabled());
  assert.ok(errors.length===0,"Browser JavaScript/WebGL errors: "+errors.join(" | "));
- const report={result:"pass",screenshots:6,webglLoaded:true,slideCount:8,
+ const report={result:"pass",screenshots:8,webglLoaded:true,slideCount:8,
   responsiveView:"390x844",hotspots:true,checklist:true};
  fs.writeFileSync(output+"/result.json",JSON.stringify(report,null,2));
  console.log("BROWSER_QA_PASS",JSON.stringify(report));
