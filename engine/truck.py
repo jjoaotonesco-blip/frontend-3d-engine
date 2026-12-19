@@ -187,7 +187,7 @@ def export(out,samples,res):
  if bpy.context.view_layer.objects.active: bpy.context.view_layer.objects.active.is_shadow_catcher=True
  target=Vector((.75,0,2.2))
  for name,pos in {"front":(-22,0,5),"side":(0,-22,7),"rear":(25,0,5),"isometric":(-13,-18,12)}.items():
-  cam.data.ortho_scale=9.4 if name in ("front","rear") else (15.8 if name=="isometric" else 16.5)
+  cam.data.ortho_scale=12.4 if name in ("front","rear") else (15.8 if name=="isometric" else 16.5)
   cam.location=pos;cam.rotation_euler=(target-cam.location).to_track_quat("-Z","Y").to_euler()
   scene.render.filepath=str((out/(name+".png")).resolve())
   bpy.ops.render.render(write_still=True)
