@@ -35,3 +35,9 @@ Files: `front.png`, `side.png`, `rear.png`, `isometric.png`. Source first proced
 
 ## Quality notes
 Automated Blender/GLB checks and a successful GitHub Action **do not** prove visual quality. TripoSR, Sculta and source-binary parity still require separate evaluation.
+## Pass 4 — 2026-12-19, Actions run 50484291768: framing gate PASSED
+- Read all four 960×540 PNGs and studio isometric PNG. The stronger alpha bounding-box regression passed.
+- Real measured foreground bounds (x1,y1,x2,y2): front (342,71,618,501); side (106,148,866,415); rear (342,106,618,499); iso (126,54,846,491). No image edge clipping.
+- End elevations are now safely framed and rear 3-axle arrangement is clearly visible in side/iso. Machined ring wheel details and side underrun rails are recognizable.
+- **Unresolved realism defects:** front grille resembles generic horizontal bars; windshield and side windows have weak glazing-depth cues; wheel arches/tires still simple; trailer roof/panels are flat; suspension details minimal; materials/lighting read as clean diagrammatic rather than manufacturer-level photo realism.
+- **Technical conclusion:** 4-view files and GLB/BLEND approved for **illustrative SST diagrams** only. **Premium truck model acceptance remains failed**. Do not tag stable v1.0.
