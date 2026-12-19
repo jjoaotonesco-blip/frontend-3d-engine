@@ -7,9 +7,15 @@ for(const f of ["index.html","style.css","app.js"])fs.copyFileSync(path.join("we
 const base="node_modules/three";
 const files={
  "three.module.js":"build/three.module.js",
- "GLTFLoader.js":"examples/jsm/loaders/GLTFLoader.js"
+ "GLTFLoader.js":"examples/jsm/loaders/GLTFLoader.js",
+ "../utils/BufferGeometryUtils.js":"examples/jsm/utils/BufferGeometryUtils.js",
+ "../utils/SkeletonUtils.js":"examples/jsm/utils/SkeletonUtils.js"
 };
-for(const [to,from] of Object.entries(files))fs.copyFileSync(path.join(base,from),path.join(out,"three",to));
+for(const [to,from] of Object.entries(files)){
+ const target=path.resolve(out,"three",to);
+ fs.mkdirSync(path.dirname(target),{recursive:true});
+ fs.copyFileSync(path.join(base,from),target);
+}
 const asset="output/truck/truck.glb";
 if(fs.existsSync(asset))fs.copyFileSync(asset,path.join(out,"assets/truck.glb"));
 console.log("HTML files created in dist/; no network required at runtime.");
