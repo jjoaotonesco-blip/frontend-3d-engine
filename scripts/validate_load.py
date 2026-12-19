@@ -20,5 +20,5 @@ for view in ("hero","front","side","top"):
 glb=(p/"secured-load.glb").read_bytes()
 assert glb[:4]==b"glTF","invalid GLB magic"
 assert b"RATCHET_LEVER" in glb,"no articulated handles in exported GLB"
-assert b"STRETCH_WRAP_FADE_IN" in glb or "r01" in str(p),"film feature missing"
+assert b"STRETCH_WRAP_CLEAR_CORNER_STRIP" in glb,"revised film detail missing"
 print("PASS",p)
