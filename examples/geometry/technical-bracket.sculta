@@ -1,0 +1,6 @@
+# Technical bracket in Sculta 0.4.7 (pure Rust, Linux CPU).
+# The prefixed _hole is construction-only and excluded from scene export.
+base=box(1.6,.7,.13)|move(0,0,.065)|mat("anodized_aluminium",color=(.42,.51,.55),metallic=.8,roughness=.28)
+wall=box(.13,.7,.76)|move(-.735,0,.49)|mat("anodized_aluminium",color=(.42,.51,.55),metallic=.8,roughness=.28)
+_hole=cyl(.13,.5)|move(.42,0,-.1)
+base=base|cut(_hole)

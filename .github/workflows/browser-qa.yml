@@ -1,0 +1,53 @@
+name: SST Broadside fast browser QA
+on:
+  push:
+    branches:
+      - develop/frontend-3d-v1
+    paths:
+      - scripts/smoke_broadside.mjs
+      - web/broadside/**
+      - .github/workflows/browser-qa.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Recover built verified 4-model SST assets
+        uses: actions/download-artifact@v4
+        with:
+          name: sst-broadside-3d-offline
+          run-id: 50493450185
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: dist/broadside/
+      - name: Apply latest editable Broadside UI over vetted GLB assets
+        run: cp web/broadside/index.html web/broadside/broadside.css web/broadside/broadside.js dist/broadside/
+      - name: Correct third-party relative helper import location
+        run: |
+          mkdir -p dist/broadside/utils
+          cp dist/broadside/three/utils/BufferGeometryUtils.js dist/broadside/utils/
+          cp dist/broadside/three/utils/SkeletonUtils.js dist/broadside/utils/
+      - name: Install Chromium and browser QA
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+          cp node_modules/three/build/three.core.js dist/broadside/three/
+      - name: Exercise all four GLBs, slides and interactions in Chromium
+        run: node scripts/smoke_broadside.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sst-broadside-browser-evidence
+          path: output/browser-qa/
+          if-no-files-found: warn
+          retention-days: 14

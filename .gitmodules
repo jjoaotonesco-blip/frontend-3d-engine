@@ -1,0 +1,3 @@
+[submodule "vendor/frontend-slides"]
+	path = vendor/frontend-slides
+	url = https://github.com/zarazhangrui/frontend-slides.git

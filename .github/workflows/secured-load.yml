@@ -1,0 +1,41 @@
+name: SST secured load / Blender CPU
+on:
+  push:
+    branches:
+      - develop/frontend-3d-v1
+    paths:
+      - engine/secured_load.py
+      - scripts/validate_load.py
+      - .github/workflows/secured-load.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  detail-passes:
+    strategy:
+      fail-fast: false
+      matrix:
+        revision: [4]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Blender Python module
+        run: |
+          python -m pip install --only-binary=:all: -r requirements-model.txt
+          python -c "import bpy; print(bpy.app.version_string)"
+      - name: Render detailed original secured-load model
+        run: python engine/secured_load.py --out output/load-r0${{ matrix.revision }} --revision ${{ matrix.revision }} --samples 12 --resolution 960
+      - name: Validate GLB and native Blender source
+        if: matrix.revision == 4
+        run: python scripts/validate_load.py output/load-r04
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sst-secured-load-r0${{ matrix.revision }}
+          path: output/load-r0${{ matrix.revision }}/
+          if-no-files-found: warn
+          retention-days: 14

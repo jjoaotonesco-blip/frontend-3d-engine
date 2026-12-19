@@ -1,0 +1,15 @@
+{
+  "name": "frontend-3d-engine",
+  "private": true,
+  "version": "0.4.0-dev",
+  "scripts": {
+    "build": "node scripts/build_web.mjs",
+    "export": "node scripts/export_pptx.cjs && python scripts/export_pdf.py",
+    "test": "python scripts/validate_deck.py"
+  },
+  "dependencies": {
+    "three": "0.187.0",
+    "pptxgenjs": "3.12.0",
+    "gsap": "3.14.2"
+  }
+}
