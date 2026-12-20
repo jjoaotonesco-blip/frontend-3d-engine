@@ -1,0 +1,3 @@
+import {test,expect} from '@playwright/test';
+import fs from 'node:fs';
+test('all slides render and navigation works',async({page})=>{const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});await page.goto('/');await expect(page.locator('section.active')).toHaveCount(1);const count=await page.locator('section').count();fs.mkdirSync('screenshots',{recursive:true});for(let i=0;i<count;i++){await expect(page.locator('section').nth(i)).toHaveClass(/active/);await page.screenshot({path:'screenshots/slide-'+String(i+1).padStart(2,'0')+'.png'});if(i<count-1)await page.locator('#next').click();}expect(errors).toEqual([]);});
