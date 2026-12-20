@@ -20,15 +20,36 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/blender
+          key: blender-4.5.3-linux-x64-v1
       - name: Install Blender
         run: |
-          curl -fL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz -o /tmp/blender.tar.xz
-          mkdir -p /tmp/blender
-          tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
-          /tmp/blender/blender --version
+          set -euo pipefail
+          if [ ! -x /tmp/blender/blender ]; then
+            archive=blender-4.5.3-linux-x64.tar.xz
+            for base in https://download.blender.org/release/Blender4.5 https://ftp.halifax.rwth-aachen.de/blender/release/Blender4.5 https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5; do
+              if curl -fL --retry 3 --retry-all-errors --connect-timeout 20 --max-time 300 "$base/$archive" -o /tmp/blender.tar.xz && xz -t /tmp/blender.tar.xz; then
+                mkdir -p /tmp/blender
+                tar -xf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+                break
+              fi
+            done
+          fi
+          if [ -x /tmp/blender/blender ]; then
+            /tmp/blender/blender --version
+          else
+            python -m pip install --only-binary=:all: bpy==4.5.3
+            python -c "import bpy; print(bpy.app.version_string)"
+          fi
       - name: Build models
         run: |
-          /tmp/blender/blender -b -t 4 --python-exit-code 1 --python production/${{ matrix.asset }}.py
+          if [ -x /tmp/blender/blender ]; then
+            /tmp/blender/blender -b -t 4 --python-exit-code 1 --python production/${{ matrix.asset }}.py
+          else
+            python production/${{ matrix.asset }}.py
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
