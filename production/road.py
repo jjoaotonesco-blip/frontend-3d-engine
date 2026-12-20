@@ -50,6 +50,13 @@ box("Webbing long end",(-.65,0,.02),(1.1,.075,.005),orange,.001)
 box("Webbing short end",(.49,0,.02),(.48,.075,.005),orange,.001)
 for x in [-1.23,.76]:
  bpy.ops.mesh.primitive_torus_add(major_radius=.055,minor_radius=.009,location=(x,0,.03));bpy.context.object.data.materials.append(steel)
+thread=mat("Webbing woven edge",(.55,.12,.012),0,.95)
+label=mat("Identification label",(.06,.25,.65),0,.85)
+for x,length in [(-.65,1.1),(.49,.48)]:
+ for y in [-.033,.033]:box("Reinforced stitched edge",(x,y,.023),(length,.004,.002),thread,.0005)
+ for i in range(12):box("Stitch", (x-length*.4+i*length*.8/11,.025,.024),(.012,.006,.001),thread,.0002)
+box("Identification tag",(-.32,.045,.023),(.10,.055,.003),label,.001)
+box("Release pawl",(0,0,.105),(.065,.078,.012),steel,.003)
 finish("ratchet-strap",2.5,(-.2,0,.08))
 reset()
 steel=mat("Painted steel",(.12,.28,.46),.35);white=mat("Label paper",(.9,.9,.85));card=mat("Kraft cardboard",(.52,.32,.16),0,.9);tape=mat("Tape",(.72,.55,.3));dark=mat("Wet cardboard",(.20,.12,.055),0,.95)
