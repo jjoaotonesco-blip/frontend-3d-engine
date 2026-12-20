@@ -2,15 +2,40 @@ name: Web presentation build and test
 on:
   push:
     paths: ['presentations/**','package*.json','vite.config.js','playwright.config.js','tests/**','.github/workflows/web-build.yml']
+  workflow_run:
+    workflows: ['SST asset production']
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Resolve successful asset run
+        id: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list --workflow sst-assets.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          test -n "$id" && test "$id" != null
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.assets.outputs.id }}
+          pattern: sst-*
+          path: /tmp/sst-assets
+      - name: Stage GLB assets
+        run: |
+          mkdir -p presentations/sst-broadside/public/models
+          find /tmp/sst-assets -name '*.glb' -exec cp {} presentations/sst-broadside/public/models/ \;
+          test -f presentations/sst-broadside/public/models/truck.glb
+          test -f presentations/sst-broadside/public/models/ppe-worker.glb
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
