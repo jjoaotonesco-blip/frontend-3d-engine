@@ -3,7 +3,11 @@ name: SST artifact verification
   workflow_run:
     workflows: ['SST asset production']
     types: [completed]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      run_id:
+        required: true
+        type: string
 permissions:
   actions: read
   contents: read
@@ -15,14 +19,14 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
           path: output
       - name: Verify model files and render coverage
         run: |
           python - <<'PY'
           import pathlib, struct, json, os
           root=pathlib.Path('output')
-          expected=['forklift','pallet-jack','pallet-cargo','loading-dock','tanker','extinguisher','pedestrian-crossing','ratchet-strap','cargo-hazards','ppe-worker','driver-station']
+          expected=['truck','forklift','pallet-jack','pallet-cargo','loading-dock','tanker','extinguisher','pedestrian-crossing','ratchet-strap','cargo-hazards','ppe-worker','driver-station']
           errors=[]
           for name in expected:
               matches=list(root.rglob(name+'.glb'))
