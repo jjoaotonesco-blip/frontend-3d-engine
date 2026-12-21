@@ -1,0 +1,61 @@
+name: Validate deployed SST 44 slides
+on:
+  push:
+    paths:
+      - .github/workflows/test-live-44.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - run: npx playwright install --with-deps chromium
+      - name: Test production link and models on desktop + mobile
+        env:
+          URL: https://sst-motion-viewer.vercel.app/?autoplay=0&slide=1
+        run: |
+          mkdir -p screenshots/live-44
+          node --input-type=module <<'JS'
+          import { chromium } from '@playwright/test';
+          import { writeFileSync } from 'node:fs';
+          const browser = await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--disable-web-security','--no-sandbox']});
+          const out=[];
+          for (const [name,viewport] of [['desktop',{width:1600,height:900}],['phone',{width:873,height:393}]]) {
+            const page=await browser.newPage({viewport});
+            const errors=[];page.on('pageerror',e=>errors.push(e.message));
+            const response=await page.goto(process.env.URL,{waitUntil:'domcontentloaded',timeout:45000});
+            await page.waitForTimeout(14000);
+            const summary=await page.evaluate(()=>({
+              title:document.title,
+              slides:window.__sst?.slides?.length||0,
+              models:window.__sst?.modelStatus?.()||null,
+              scroll:{horizontal:document.documentElement.scrollWidth>innerWidth+2,vertical:document.documentElement.scrollHeight>innerHeight+2}
+            }));
+            out.push({name,status:response?.status(),summary,errors});
+            for(const i of [1,4,7,21,24,44]){
+              if(summary.slides!==44)break;
+              await page.evaluate(n=>window.__sst.go(n-1),i);
+              await page.waitForTimeout(2300);
+              await page.screenshot({path:'screenshots/live-44/'+name+'-'+String(i).padStart(2,'0')+'.png'});
+            }
+            await page.close();
+          }
+          writeFileSync('screenshots/live-44/report.json',JSON.stringify(out,null,2));
+          console.log(JSON.stringify(out,null,2));
+          await browser.close();
+          if(out.some(x=>x.summary.slides!==44||x.summary.scroll.horizontal||x.summary.scroll.vertical||x.errors.length||x.summary.models?.ready<10))process.exit(1);
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sst-live-44-visual-qa
+          path: screenshots/live-44
