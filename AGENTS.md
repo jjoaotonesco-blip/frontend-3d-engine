@@ -7,3 +7,6 @@ Follow the Autonomous execution contract in SKILL.md. Continue through build, re
 
 ## Mandatory web execution
 Use GitHub Actions for remote Blender and Node/Vite/Three.js/Playwright builds. Local CDN or dependency failure is not terminal: try CI, inspect logs, repair and rerun. HTML requests require working HTML, not PPTX. Never publish private source content to this public repository. Completion requires the requested artifact, browser tests, visual inspection and a verified delivery link. Do not stop at intermediate commits. If tool limits prevent completion, report exact outstanding checks.
+
+## Browser and publication gate
+Run Chromium/Playwright on GitHub Actions with SwiftShader and verify WebGL pixel readback, desktop/mobile screenshots and video. Inspect evidence before release. Publish tested public demos to Vercel only when the intended project and protected CI credentials are configured. Private presentation content must not enter this public repository; use authorized private deployment instead. Deliver a verified direct presentation URL, not a file picker, when publication is authorized. Never claim a queued deployment or a passing fixture validates a different presentation.
