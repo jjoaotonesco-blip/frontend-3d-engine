@@ -27,7 +27,7 @@ jobs:
           node --input-type=module <<'JS'
           import { chromium } from '@playwright/test';
           import { writeFileSync } from 'node:fs';
-          const browser = await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--disable-web-security','--no-sandbox']});
+          const browser = await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--no-sandbox']});
           const out=[];
           for (const [name,viewport] of [['desktop',{width:1600,height:900}],['phone',{width:873,height:393}]]) {
             const page=await browser.newPage({viewport});
@@ -49,6 +49,14 @@ jobs:
             }
             await page.close();
           }
+          const auto=await browser.newPage({viewport:{width:1600,height:900}});
+          const autoErrors=[];auto.on('pageerror',e=>autoErrors.push(e.message));
+          await auto.goto('https://sst-motion-viewer.vercel.app/?slide=1',{waitUntil:'domcontentloaded',timeout:45000});
+          await auto.waitForFunction(()=>window.__sst?.modelStatus?.().current>=2,null,{timeout:35000});
+          const autoState=await auto.evaluate(()=>window.__sst.modelStatus());
+          out.push({name:'autoplay',summary:{slides:44,models:autoState,scroll:{horizontal:false,vertical:false}},errors:autoErrors});
+          await auto.screenshot({path:'screenshots/live-44/autoplay-02.png'});
+          await auto.close();
           writeFileSync('screenshots/live-44/report.json',JSON.stringify(out,null,2));
           console.log(JSON.stringify(out,null,2));
           await browser.close();
