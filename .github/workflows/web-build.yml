@@ -43,6 +43,21 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - name: Publish tested public demo to Vercel
+        if: github.ref == 'refs/heads/main'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::notice::Vercel publication not configured; validated artifact remains available."
+            exit 0
+          fi
+          mkdir -p .vercel/output/static
+          cp -a dist/. .vercel/output/static/
+          printf '{"version":3}' > .vercel/output/config.json
+          npx --yes vercel@41.7.0 deploy --prebuilt --prod --yes
       - uses: actions/upload-artifact@v4
         if: always()
         with:
