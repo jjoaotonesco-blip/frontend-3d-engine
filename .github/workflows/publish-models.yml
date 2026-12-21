@@ -1,0 +1,44 @@
+name: Publish verified 3D models
+on:
+  push:
+    paths:
+      - .github/workflows/publish-models.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Locate last successful validated Blender assets
+        id: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list --workflow sst-assets.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          test -n "$id" && test "$id" != null
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - name: Download Blender models
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.assets.outputs.id }}
+          pattern: sst-*
+          path: /tmp/sst-published
+      - name: Publish only reusable public GLB models
+        run: |
+          mkdir -p presentations/sst-broadside/public/models
+          find /tmp/sst-published -type f -name '*.glb' -exec cp {} presentations/sst-broadside/public/models/ \;
+          test "$(find presentations/sst-broadside/public/models -name '*.glb' | wc -l)" -eq 12
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f presentations/sst-broadside/public/models
+          if ! git diff --cached --quiet; then
+            git commit -m "assets: include 12 reviewed reusable GLB models"
+            git push
+          fi
