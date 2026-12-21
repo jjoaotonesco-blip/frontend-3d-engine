@@ -10,3 +10,6 @@ Use GitHub Actions for remote Blender and Node/Vite/Three.js/Playwright builds. 
 
 ## Browser and publication gate
 Run Chromium/Playwright on GitHub Actions with SwiftShader and verify WebGL pixel readback, desktop/mobile screenshots and video. Inspect evidence before release. Publish tested public demos to Vercel only when the intended project and protected CI credentials are configured. Private presentation content must not enter this public repository; use authorized private deployment instead. Deliver a verified direct presentation URL, not a file picker, when publication is authorized. Never claim a queued deployment or a passing fixture validates a different presentation.
+
+## Motion presentation design
+For HTML decks read skills/motion-presentation/SKILL.md before implementation. Its storyboard and visual gates are mandatory.
