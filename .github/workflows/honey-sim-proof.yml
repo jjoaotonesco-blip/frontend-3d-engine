@@ -1,0 +1,25 @@
+name: Honey physical simulation proof
+on:
+  push:
+    branches: [experiment/pancake-honey-film]
+    paths: ['.github/workflows/honey-sim-proof.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --only-binary=:all: bpy==4.5.0
+      - run: python -u experiments/pancakes/studio/honey_sim.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: honey-physical-proof
+          path: honey-output/
+          retention-days: 7
