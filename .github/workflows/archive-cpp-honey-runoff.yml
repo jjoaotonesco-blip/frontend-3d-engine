@@ -35,7 +35,7 @@ jobs:
           dst=pathlib.Path('experiments/pancakes/gallery/assets/cpp-engine-runoff')
           stats=json.loads((src/'particles/stats.json').read_text())
           meshes=json.loads((src/'surface/mesh_stats.json').read_text())
-          assert stats['passed'] and stats['dimension']==3 and stats['steps']==8000
+          assert stats['passed'] and stats['dimension']==3 and stats['steps']==11000
           assert stats['wetting_events']>100 and stats['runoff_particles']>0
           assert stats['runoff_particles']>0 and stats['runoff_events']>0 and stats['minimum_clearance']>=.007
           assert len(meshes)==5 and all(v['triangles']>=150 for v in meshes)
