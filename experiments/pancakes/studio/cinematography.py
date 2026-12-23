@@ -1,4 +1,4 @@
-"""Cinematic photographic composition and four evidence angles."""
+"""V4 seamless studio, macro composition and four evidence angles."""
 import bpy
 from mathutils import Vector
 
@@ -15,12 +15,12 @@ def lighting():
     world=bpy.data.worlds.new("soft warm studio ambient")
     bpy.context.scene.world=world
     world.use_nodes=True
-    world.node_tree.nodes["Background"].inputs["Color"].default_value=(.26,.19,.15,1)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value=.26
+    world.node_tree.nodes["Background"].inputs["Color"].default_value=(.19,.15,.13,1)
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value=.32
     for name,position,power,color,size in [
-        ("giant key",(-4,-5,8),850,(1,.82,.62),6.5),
-        ("amber strip rim",(4,3,6),950,(1,.74,.43),4),
-        ("cool broad fill",(2,-5,5),300,(.7,.83,1),5)]:
+        ("giant key",(-4,-5,8),1100,(1,.87,.72),7),
+        ("amber strip rim",(4,3,6),760,(1,.77,.53),5),
+        ("cool broad fill",(2,-5,5),390,(.78,.87,1),6)]:
         bpy.ops.object.light_add(type="AREA",location=position)
         ob=bpy.context.object
         ob.name=name
