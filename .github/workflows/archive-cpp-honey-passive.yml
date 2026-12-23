@@ -63,6 +63,10 @@ jobs:
           git add experiments/pancakes/gallery/assets/cpp-engine-passive/
           if ! git diff --cached --quiet; then
             git commit -m "Archive verified C++ passive contact frames, OBJ and particle evidence"
-            git pull --rebase
-            git push
+            for attempt in 1 2 3 4; do
+              git pull --rebase
+              if git push; then exit 0; fi
+              sleep 5
+            done
+            exit 1
           fi
