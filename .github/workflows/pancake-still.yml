@@ -1,0 +1,35 @@
+name: Photoreal Pancake Still CGI
+'on':
+  push:
+    branches:
+      - experiment/pancake-honey-film
+    paths:
+      - 'experiments/pancakes/studio/**'
+      - '.github/workflows/pancake-still.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  still:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate script syntax
+        run: python -m compileall -q experiments/pancakes/studio/
+      - name: Install pinned Blender 4.5
+        run: |
+          python -m pip install --only-binary=:all: bpy==4.5.0
+          python -c "import bpy; print(bpy.app.version_string)"
+      - name: Render still evidence and Full HD hero
+        run: python experiments/pancakes/studio/render_still.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pancake-studio-photoreal-still
+          path: experiments/pancakes/still-output/
+          if-no-files-found: warn
+          retention-days: 7
