@@ -84,7 +84,10 @@ def cylinder(name,radius,depth,z,material):
 def setup_food(mats):
     cylinder("cream ceramic plate",2.5,.16,.03,mats["plate"])
     for i in range(5):
-        pancake("pancake_%02d"%(i+1),i,mats)
+        ob=pancake("pancake_%02d"%(i+1),i,mats)
+        ob.location.x=.036*math.sin(1.7*i)
+        ob.location.y=.043*math.cos(1.3*i)
+        ob.rotation_euler.z=.016*math.sin(i*2.4)
     cylinder("dark wooden tabletop",25,.2,-.20,mats["wood"])
 
 def drop(name,loc,scale,material):

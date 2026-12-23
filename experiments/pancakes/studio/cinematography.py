@@ -16,11 +16,11 @@ def lighting():
     bpy.context.scene.world=world
     world.use_nodes=True
     world.node_tree.nodes["Background"].inputs["Color"].default_value=(.26,.19,.15,1)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value=.35
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value=.26
     for name,position,power,color,size in [
-        ("giant key",(-4,-5,8),1150,(1,.82,.62),6.5),
-        ("amber strip rim",(4,3,6),1300,(1,.74,.43),4),
-        ("cool broad fill",(2,-5,5),400,(.7,.83,1),5)]:
+        ("giant key",(-4,-5,8),850,(1,.82,.62),6.5),
+        ("amber strip rim",(4,3,6),950,(1,.74,.43),4),
+        ("cool broad fill",(2,-5,5),300,(.7,.83,1),5)]:
         bpy.ops.object.light_add(type="AREA",location=position)
         ob=bpy.context.object
         ob.name=name
@@ -34,7 +34,7 @@ def lighting():
     bpy.context.scene.camera=cam
     cam.data.type="PERSP"
     cam.data.dof.use_dof=True
-    cam.data.dof.aperture_fstop=8
+    cam.data.dof.aperture_fstop=6.3
     cam.data.dof.focus_distance=9.0
     set_view(cam,"hero")
     return cam

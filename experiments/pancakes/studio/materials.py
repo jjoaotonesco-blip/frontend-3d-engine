@@ -16,49 +16,63 @@ def noise(nodes,scale,detail=3):
     return n
 
 def setup():
-    edge,p,n,l=base("sponge crust | pores and toast",(.49,.22,.075),.85)
+    edge,p,n,l=base("sponge crust | pores and toast",(.34,.14,.045),.89)
     tex=nodes_texture=n.new("ShaderNodeTexCoord")
-    coarse=noise(n,6.8,4)
+    coarse=noise(n,9.5,4)
     l.new(tex.outputs["Generated"],coarse.inputs["Vector"])
     ramp=n.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position=.24
-    ramp.color_ramp.elements[0].color=(.14,.043,.012,1)
-    ramp.color_ramp.elements[1].position=.75
-    ramp.color_ramp.elements[1].color=(.67,.31,.095,1)
+    ramp.color_ramp.elements[0].position=.33
+    ramp.color_ramp.elements[0].color=(.095,.029,.008,1)
+    ramp.color_ramp.elements[1].position=.68
+    ramp.color_ramp.elements[1].color=(.54,.235,.065,1)
     l.new(coarse.outputs["Fac"],ramp.inputs["Fac"])
     l.new(ramp.outputs["Color"],p.inputs["Base Color"])
-    pores=noise(n,120,2)
+    pores=noise(n,85,2)
     l.new(tex.outputs["Generated"],pores.inputs["Vector"])
     bump=n.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value=.21
-    bump.inputs["Distance"].default_value=.017
+    bump.inputs["Strength"].default_value=.27
+    bump.inputs["Distance"].default_value=.027
     l.new(pores.outputs["Fac"],bump.inputs["Height"])
     l.new(bump.outputs["Normal"],p.inputs["Normal"])
 
-    top,p,n,l=base("pancake surface | golden marbling",(.75,.35,.095),.83)
+    top,p,n,l=base("pancake surface | golden marbling",(.48,.18,.045),.87)
     tex=n.new("ShaderNodeTexCoord")
-    broad=noise(n,4.2,5)
+    broad=noise(n,7.0,5)
     l.new(tex.outputs["Generated"],broad.inputs["Vector"])
     mixed=n.new("ShaderNodeValToRGB")
-    mixed.color_ramp.elements[0].position=.22
-    mixed.color_ramp.elements[0].color=(.25,.079,.023,1)
-    mixed.color_ramp.elements[1].position=.78
-    mixed.color_ramp.elements[1].color=(.79,.43,.16,1)
-    mixed.color_ramp.elements.new(.50).color=(.59,.23,.05,1)
+    mixed.color_ramp.elements[0].position=.33
+    mixed.color_ramp.elements[0].color=(.12,.035,.008,1)
+    mixed.color_ramp.elements[1].position=.69
+    mixed.color_ramp.elements[1].color=(.66,.305,.092,1)
+    mixed.color_ramp.elements.new(.50).color=(.40,.13,.023,1)
     l.new(broad.outputs["Fac"],mixed.inputs["Fac"])
-    l.new(mixed.outputs["Color"],p.inputs["Base Color"])
-    pore=noise(n,180,2)
+    voro=n.new("ShaderNodeTexVoronoi")
+    voro.inputs["Scale"].default_value=75
+    l.new(tex.outputs["Generated"],voro.inputs["Vector"])
+    speck=n.new("ShaderNodeValToRGB")
+    speck.color_ramp.elements[0].position=.035
+    speck.color_ramp.elements[0].color=(.24,.15,.10,1)
+    speck.color_ramp.elements[1].position=.16
+    speck.color_ramp.elements[1].color=(1,1,1,1)
+    l.new(voro.outputs["Distance"],speck.inputs["Fac"])
+    multiply=n.new("ShaderNodeMixRGB")
+    multiply.blend_type="MULTIPLY"
+    multiply.inputs[0].default_value=.68
+    l.new(mixed.outputs["Color"],multiply.inputs[1])
+    l.new(speck.outputs["Color"],multiply.inputs[2])
+    l.new(multiply.outputs["Color"],p.inputs["Base Color"])
+    pore=noise(n,90,2)
     l.new(tex.outputs["Generated"],pore.inputs["Vector"])
     bump=n.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value=.23
-    bump.inputs["Distance"].default_value=.009
+    bump.inputs["Strength"].default_value=.29
+    bump.inputs["Distance"].default_value=.019
     l.new(pore.outputs["Fac"],bump.inputs["Height"])
     l.new(bump.outputs["Normal"],p.inputs["Normal"])
 
-    syrup,p,n,l=base("transparent amber honey | absorption",(.72,.30,.045),.13)
-    p.inputs["Transmission Weight"].default_value=.78
+    syrup,p,n,l=base("transparent amber honey | absorption",(.63,.24,.035),.11)
+    p.inputs["Transmission Weight"].default_value=.92
     p.inputs["IOR"].default_value=1.475
-    p.inputs["Coat Weight"].default_value=.45
+    p.inputs["Coat Weight"].default_value=.655
     p.inputs["Coat Roughness"].default_value=.09
     volume=n.new("ShaderNodeVolumeAbsorption")
     volume.inputs["Color"].default_value=(.82,.38,.07,1)
