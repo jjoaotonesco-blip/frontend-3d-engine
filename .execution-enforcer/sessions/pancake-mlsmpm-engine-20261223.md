@@ -11,4 +11,7 @@
 - Constraints: no main merge, no unrelated presentation assets, do not erase V1–V4.1 assets or workflows, CPU GitHub Actions feasible; distinguish physical approximation from photoreal results. User approved migrating method based on reported independent reconstruction; exact original Anthropic implementation unverified.
 - Observed pre-migration: V4.1 preview archived and visually inspected; Blender Mantaflow workflow runs 51317758609 and 51317784292 failed with zero jobs and zero artifacts (likely YAML syntax trigger/schema parse, not proven). Do not rerun without diagnosing. Earlier film is animated geometry, not physics.
 - Acceptance gate: compile C++ with warnings and sanitizer where practical; deterministic test of finite particles/non-negative masses, downward gravity, floor collision, non-empty frame output; output inspectable PNG and numeric stats; workflow success; preserve checkpoints; ray-tracer and finished film are separate gates, not implied by solver success.
-- Next: create pure C++17 MLS-MPM proof and GitHub workflow, execute and verify logs/artifacts; later surface reconstruction and ray tracing.
+- Implemented: C++ standalone proof in experiments/pancakes/cpp-engine/honey_mpm.cpp (commit 03277c3), scope README (dfd8063), Actions CI `.github/workflows/pancake-cpp-engine.yml` (commit b7e7fc8).
+- Local proof: g++ C++17 -O2 -Wall -Wextra -Wpedantic -Werror passed; 400 particles, 1600 substeps, 5 PPM frames, center of mass y 0.770 -> 0.48735, minimum y .45435, max speed 2.34. This is diagnostic 2D only, not physically calibrated 3D honey or photorealism.
+- Next: verify GitHub Actions run and output contents, archive durable evidence, then extend with surface and renderer.
+
