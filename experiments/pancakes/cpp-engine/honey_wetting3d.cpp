@@ -153,8 +153,10 @@ int main(int argc,char**argv){
   }
   if(emission_batches<100||samples[0]>=samples[1]||samples[1]>=samples[2]||samples[2]>=samples[3]||samples[3]>samples[4])
    throw std::runtime_error("Emitter failed count regression");
-  if(grid_collision_events<1||min_clear<.007||near_cake<1||high_stream<1||wetting_events<1||spread_particles<1)
+  if(grid_collision_events<1||min_clear<.007||near_cake<1||high_stream<1||wetting_events<1||spread_particles<1){
+   std::cerr<<"DIAGNOSTICS contacts="<<grid_collision_events<<" min_clear="<<min_clear<<" near_cake="<<near_cake<<" high_stream="<<high_stream<<" wetting="<<wetting_events<<" spread="<<spread_particles<<" max_contact_r="<<max_contact_radius<<"\n";
    throw std::runtime_error("Collision or ongoing thread unverified");
+  }
   std::ofstream stats(out/"stats.json");
   stats<<std::setprecision(10)
    <<"{\"dimension\":3,\"model\":\"experimental continuous MLS-MPM/APIC emitter\",\"steps\":"<<STEPS
