@@ -17,3 +17,8 @@
 
 ## Legacy continuity
 Original TASK_STATE.md preserved verbatim (blob 1c528e2cc0b38176090a522e4877d954e5fdc0dd). Full project history and subsequent honey solver/film milestones remain there. Remote HEAD before migration: c36d5b82e180aefe68f27e4424636cdc46f7f654.
+
+## Visual inspection and refinement
+- Archive run 51314867524 succeeded. Inspected actual 960x540 PNG at experiments/pancakes/gallery/assets/v4-preview/hero_preview.png (blob 5a6207d9525b2f3228924c72ca186e1e45f0d97c).
+- Background seam absent in hero view; silhouette improved; side crumb appears fibrous, top too pale, syrup remains artificial. Not accepted for final HD.
+- Refinement commit 28d3d213bf3b8be886ba1ab9c58b72370c9f27be switches generated coordinates to isotropic object-space, retunes noise scales and toast, reduces bump distance. New preview triggered; next action verify its run and inspect actual image. Preserve previous preview.
