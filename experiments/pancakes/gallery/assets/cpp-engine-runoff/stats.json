@@ -1,0 +1,28 @@
+{
+  "dimension": 3,
+  "model": "experimental continuous MLS-MPM/APIC emitter",
+  "steps": 11000,
+  "duration_seconds": 1.32,
+  "emission_batches": 194,
+  "particles_emitted": 4074,
+  "particles_final": 4074,
+  "frame_counts": [
+    546,
+    1974,
+    3612,
+    4074,
+    4074
+  ],
+  "grid_collision_events": 57584,
+  "near_cake_particles": 9,
+  "high_stream_particles": 105,
+  "wetting_events": 709307,
+  "contact_redistribution_events": 709307,
+  "runoff_events": 476179,
+  "runoff_particles": 874,
+  "spread_particles": 9,
+  "max_contact_radius": 0.2697363297,
+  "minimum_clearance": 0.05609168311,
+  "maximum_speed": 0.5278807026,
+  "passed": true
+}
