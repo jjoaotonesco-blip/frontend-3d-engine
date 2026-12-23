@@ -47,7 +47,15 @@ python reconstruct_emitter.py emitter-output/particles emitter-output/surface
 GitHub Actions workflow: `.github/workflows/pancake-honey-emitter.yml`; validated run [51321879311](https://github.com/jjoaotonesco-blip/frontend-3d-engine/actions/runs/51321879311).
 The preview PNG/OBJ and JSON metrics are durably archived in `experiments/pancakes/gallery/assets/cpp-engine-emitter/`.
 
-**Next:** improve contact wetting, lateral pooling and real viscosity/rheology before implementing transparent/refraction-aware image synthesis. A rendered 20-second commercial is not yet available.
+## Contact spreading and edge runoff experiments
+
+- `honey_wetting3d.cpp`: adds a contact-band tangential velocity approximation plus partial slip to the continuous emitter. Successful [GitHub CI 51323994216](https://github.com/jjoaotonesco-blip/frontend-3d-engine/actions/runs/51323994216) simulated 0.96 s and 3,423 particles; final contact radius 0.056917 (versus 0.030477 before adjustment), 101 particles beyond 0.045 radial threshold, and no runoff. Diagnostic images/models archived under `gallery/assets/cpp-engine-wetting/`.
+- `honey_runoff3d.cpp`: an **isolated near-rim source** to test gravitational overflow. Successful [GitHub CI 51324476839](https://github.com/jjoaotonesco-blip/frontend-3d-engine/actions/runs/51324476839) simulated 1.32 s and 4,074 particles: 874 ended outside pancake radius and below its top height. The last archived image shows a coarse amber ribbon descending the edge. Frames/meshes/stats in `gallery/assets/cpp-engine-runoff/`.
+
+Neither is physically calibrated honey. The contact spreading is a heuristic model; the pancake is an analytic obstacle, and the rendering has no true refraction or subsurface optics. No finished 3-second cinematic test or 20-second film has been rendered through this C++ pipeline.
+
+**Next:** improve dynamic surface boundary conditions, viscosity and cohesion, validate mass / momentum conservation and realistic wetting/runoff against a reference, then improve surface extraction and implement a refractive light-transport renderer. Avoid claiming photorealism based only on counters.
+
 
 ## Next stages (not implemented)
 1. Validate numerical quality against analytic or controlled cases and increase resolution.
