@@ -25,10 +25,10 @@ jobs:
           set -euo pipefail
           cd experiments/pancakes/gallery
           mkdir -p assets/v1 assets/v2 assets/v3 assets/film
-          gh run download 51293688839 -n pancake-studio-photoreal-still -D assets/v1
-          gh run download 51294901387 -n pancake-studio-photoreal-still -D assets/v2
-          gh run download 51295820604 -n pancake-studio-photoreal-still -D assets/v3
-          gh run download 51292770056 -n pancake-honey-film -D assets/film
+          if [[ ! -s assets/v1/hero_preview.png ]]; then gh run download 51293688839 -n pancake-studio-photoreal-still -D assets/v1; fi
+          if [[ ! -s assets/v2/hero_preview.png ]]; then gh run download 51294901387 -n pancake-studio-photoreal-still -D assets/v2; fi
+          if [[ ! -s assets/v3/hero_preview.png ]]; then gh run download 51295820604 -n pancake-studio-photoreal-still -D assets/v3; fi
+          if [[ ! -s assets/film/pancake_honey_ad.mp4 ]]; then gh run download 51292770056 -n pancake-honey-film -D assets/film; fi
           for v in v1 v2 v3; do
             test -s "assets/$v/hero_preview.png"
             test -s "assets/$v/hero_1920x1080.png"
