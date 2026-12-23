@@ -29,6 +29,26 @@ python reconstruct_surface.py proof3d/particles proof3d/surface
 
 The 3D solver emits 5 particle CSVs, OBJ point clouds and numeric stats. The Python step uses a smoothed particle density and marching cubes to emit 5 *continuous* triangle mesh OBJs and 5 PNG previews using a simple CPU isosurface marcher with diffuse/specular shading. These previews are **not a ray tracer or refractive/transmissive honey render**. Both stages are tested in `.github/workflows/pancake-cpp-3d.yml`.
 
+## Continuous emitter (new experiment)
+
+The separate `honey_emitter3d.cpp` uses the 3D quadratic B-spline/APIC grid with a **continuous deterministic source** (163 emission batches / 3,423 particles), gravity and collision against the same simplified pancake dome. It simulates 0.768 seconds and writes 5 particle CSV snapshots and JSON metrics. It does **not** overwrite the previously verified 3D drop test.
+
+`reconstruct_emitter.py` extracts five Marching Cubes isosurfaces (OBJ), then produces five 600 × 600 fixed-camera PNG visualizations with simplified pancake discs for context. The preview has a **continuous amber vertical column**, but it does not yet spread and coil like real syrup. The 76,902 grid collision events are a numerical diagnostic, not validation of physical viscosity, pressure calibration or wetting.
+
+Run standalone:
+
+```bash
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror honey_emitter3d.cpp -o honey_emitter3d
+./honey_emitter3d emitter-output/particles
+python -m pip install numpy scipy scikit-image Pillow
+python reconstruct_emitter.py emitter-output/particles emitter-output/surface
+```
+
+GitHub Actions workflow: `.github/workflows/pancake-honey-emitter.yml`; validated run [51321879311](https://github.com/jjoaotonesco-blip/frontend-3d-engine/actions/runs/51321879311).
+The preview PNG/OBJ and JSON metrics are durably archived in `experiments/pancakes/gallery/assets/cpp-engine-emitter/`.
+
+**Next:** improve contact wetting, lateral pooling and real viscosity/rheology before implementing transparent/refraction-aware image synthesis. A rendered 20-second commercial is not yet available.
+
 ## Next stages (not implemented)
 1. Validate numerical quality against analytic or controlled cases and increase resolution.
 2. Improve 3D physical fidelity: pressure stabilization, material calibration, flow emitter and robust obstacle collision.
