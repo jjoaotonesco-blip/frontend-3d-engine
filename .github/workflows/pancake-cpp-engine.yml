@@ -4,7 +4,7 @@ name: Standalone Pancake C++ Engine CI
     branches:
       - experiment/pancake-honey-film
     paths:
-      - 'experiments/pancakes/cpp-engine/**'
+      - 'experiments/pancakes/cpp-engine/honey_mpm.cpp'
       - '.github/workflows/pancake-cpp-engine.yml'
   workflow_dispatch: {}
 permissions:
