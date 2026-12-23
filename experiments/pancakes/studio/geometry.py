@@ -51,7 +51,7 @@ def pancake(name, index, materials, seed=90):
     obj.data.materials.append(materials["top"])
     for polygon in mesh.polygons:
         polygon.use_smooth=True
-        if polygon.index >= rings*radial and polygon.index < 2*rings*radial: polygon.material_index=1
+        if rings*radial <= polygon.index < 2*rings*radial: polygon.material_index=1
     bevel=obj.modifiers.new("soft baked profile","BEVEL")
     bevel.width=.025
     bevel.segments=2
