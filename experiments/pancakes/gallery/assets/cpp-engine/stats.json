@@ -1,0 +1,9 @@
+{
+  "particles": 400,
+  "steps": 1600,
+  "center_of_mass_y_initial": 0.769999981,
+  "center_of_mass_y_final": 0.487351425,
+  "minimum_y": 0.454345107,
+  "max_velocity": 2.34061497,
+  "passed": true
+}
