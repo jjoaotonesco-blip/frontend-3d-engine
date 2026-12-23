@@ -1,0 +1,66 @@
+name: Archive standalone C++ 3D fluid proof
+'on':
+  push:
+    branches:
+      - experiment/pancake-honey-film
+    paths:
+      - '.github/workflows/archive-cpp-3d-proof.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Fetch validated 3D solver output
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p cpp-proof3d
+          gh run download 51319776770 -n standalone-cpp-3d-fluid-proof -D cpp-proof3d
+          test -s cpp-proof3d/particles/stats.json
+          test -s cpp-proof3d/surface/mesh_stats.json
+          test -s cpp-proof3d/surface/surface_4.png
+      - name: Check and copy the durable visual/mesh evidence
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, shutil, struct
+          src=pathlib.Path('cpp-proof3d')
+          dst=pathlib.Path('experiments/pancakes/gallery/assets/cpp-engine-3d')
+          dst.mkdir(parents=True,exist_ok=True)
+          s=json.loads((src/'particles/stats.json').read_text())
+          m=json.loads((src/'surface/mesh_stats.json').read_text())
+          assert s['passed'] and s['dimension']==3 and s['particles']==1728 and s['steps']==3600
+          assert s['grid_collision_events']>0 and s['min_collision_clearance']>=.007
+          assert len(m)==5 and all(x['triangles']>=80 and x['foreground_pixels']>=50 for x in m)
+          for n in range(5):
+              image=src/'surface'/f'surface_{n}.png'
+              mesh=src/'surface'/f'surface_{n}.obj'
+              raw=image.read_bytes()
+              assert raw[:8]==b'\x89PNG\r\n\x1a\n'
+              assert struct.unpack('>II',raw[16:24])==(480,480)
+              assert mesh.stat().st_size>1000
+              shutil.copy2(image,dst/image.name)
+              shutil.copy2(mesh,dst/mesh.name)
+          (dst/'stats.json').write_text(json.dumps(s,indent=2)+'\n')
+          (dst/'mesh_stats.json').write_text(json.dumps(m,indent=2)+'\n')
+          print('ARCHIVED',len(list(dst.glob('*.png'))),'PNGs',len(list(dst.glob('*.obj'))),'OBJ meshes')
+          PY
+      - name: Commit archived 3D preview evidence
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/pancakes/gallery/assets/cpp-engine-3d
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive verified C++ 3D fluid and mesh preview outputs"
+            git pull --rebase
+            git push
+          fi
