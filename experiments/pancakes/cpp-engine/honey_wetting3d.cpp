@@ -99,7 +99,7 @@ void step(){
    // Gentle outward capillary spreading, capped so fluid does not teleport.
    const double influence=std::clamp((CONTACT_BAND-clearance)/CONTACT_BAND,0.,1.);
    const double mobility=WETTING_MOBILITY*influence;
-   const double azimuth=double((reinterpret_cast<std::uintptr_t>(&p)-reinterpret_cast<std::uintptr_t>(particles.data()))/sizeof(P)%17)*.369;
+   const double azimuth=double((static_cast<size_t>(&p-particles.data()))%17)*.369;
    const double ux=radius>1e-5?dxr/radius:std::cos(azimuth);
    const double uz=radius>1e-5?dzr/radius:std::sin(azimuth);
    p.v.x+=ux*mobility*DT*20.;
