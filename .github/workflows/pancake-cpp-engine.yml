@@ -1,0 +1,46 @@
+name: Standalone Pancake C++ Engine CI
+'on':
+  push:
+    branches:
+      - experiment/pancake-honey-film
+    paths:
+      - 'experiments/pancakes/cpp-engine/**'
+      - '.github/workflows/pancake-cpp-engine.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  solver-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build C++17 MLS-MPM proof
+        run: |
+          set -euo pipefail
+          mkdir -p cpp-proof
+          g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror experiments/pancakes/cpp-engine/honey_mpm.cpp -o cpp-proof/honey_mpm
+      - name: Simulate and validate particle dynamics
+        run: |
+          set -euo pipefail
+          ./cpp-proof/honey_mpm cpp-proof/frames
+          python3 - <<'PY'
+          import json, pathlib
+          p=pathlib.Path("cpp-proof/frames")
+          d=json.loads((p/"stats.json").read_text())
+          assert d["passed"] and d["particles"]==400 and d["steps"]==1600, d
+          assert d["center_of_mass_y_final"] < d["center_of_mass_y_initial"] - .015, d
+          assert d["minimum_y"] >= .10, d
+          files=sorted(p.glob("frame_*.ppm"))
+          assert len(files)==5, files
+          assert all(f.read_bytes().startswith(b"P6\n480 480\n255\n") for f in files)
+          print("VALIDATED", d, "frames=",len(files))
+          PY
+      - name: Archive proof images and diagnostics
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: standalone-cpp-mlsmpm-proof
+          path: cpp-proof/frames/
+          retention-days: 7
+          if-no-files-found: warn
