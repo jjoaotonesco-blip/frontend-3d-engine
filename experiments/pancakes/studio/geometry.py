@@ -1,90 +1,139 @@
-"""Deterministic, irregular pancake meshes and physical plate geometry."""
+"""Procedural soft pancakes, realistic rounded profile and syrup details."""
 import bpy, math, random
-from mathutils import Vector
 
 def assign(obj, name, material):
     obj.name = name
     obj.data.materials.append(material)
-    for face in obj.data.polygons: face.use_smooth = True
+    for face in obj.data.polygons:
+        face.use_smooth = True
     return obj
 
 def pancake(name, index, materials, seed=90):
+    # A closed radial mesh with continuous smooth top -> edge -> bottom profile.
+    # Unlike a bevelled cylinder, this has no periodic faceted or accordion rims.
     rng = random.Random(seed + index * 149)
-    vertices = []
-    faces = []
-    radial = 120
-    rings = 10
-    thickness = 0.195 + 0.012 * rng.random()
-    z = 0.21 + index * 0.315
-    angular = [1 + .023*math.sin(3*t*2*math.pi/radial + index) + .014*math.sin(7*t*2*math.pi/radial+1.4*index) + rng.uniform(-.015,.015) for t in range(radial)]
-    # Top and bottom surfaces are joined into a closed manifold.
-    for side in (-1, 1):
-        for ring in range(rings+1):
-            t = ring / rings
-            for j in range(radial):
-                a = 2*math.pi*j/radial
-                rx = (1.94 - index*.022) * t * angular[j]
-                ry = (1.79 - index*.015) * t * angular[j]
-                wav = .018*math.sin(a*7 + ring*1.7 + index)
-                border_dome = 0.034 * (1-t*t)
-                zz = z + side * (.5*thickness*(.91+.09*t) + border_dome*(1 if side==1 else 0)) + .005*math.sin(a*13+t*15+index)
-                vertices.append((rx*math.cos(a),ry*math.sin(a),zz + wav*.22))
-    side_size=(rings+1)*radial
-    for side in (0,1):
-        off=side*side_size
-        for ring in range(rings):
-            for j in range(radial):
-                n=(j+1)%radial
-                ids=(off+ring*radial+j,off+ring*radial+n,off+(ring+1)*radial+n,off+(ring+1)*radial+j)
-                faces.append(ids if side else tuple(reversed(ids)))
-    for j in range(radial):
-        n=(j+1)%radial
-        a=rings*radial+j
-        b=rings*radial+n
-        faces.append((a,b,side_size+b,side_size+a))
+    N = 160
+    top_rings = 16
+    z = .22 + index * .206
+    rx = 1.84 - index * .019
+    ry = 1.72 - index * .012
+    phase = rng.random() * 6.28
+    harmonic = [(rng.uniform(.004,.012),rng.randint(3,10),rng.random()*6.28) for _ in range(5)]
+    def edge_radius(a):
+        return 1.0 + .017*math.sin(3*a+phase) + .009*math.sin(7*a+.6*index) + sum(am*math.sin(k*a+ph) for am,k,ph in harmonic)
+    vertices = [(0.0,0.0,z+.138)]
+    ring_groups=[]
+    # Top surface: raised but lightly uneven at centre, soft rounded edge.
+    for i in range(1,top_rings+1):
+        t=i/top_rings
+        ring_groups.append(("top",t,z+.126 + .012*(1-t*t)-.053*(t**14)))
+    # Gentle toroidal crumb edge: overhang is subtle, not a series of sharp facets.
+    for radius,zoffset in [(1.007,.056),(1.016,.031),(1.021,.001),(1.018,-.028),(1.008,-.064),(.988,-.092)]:
+        ring_groups.append(("edge",radius,z+zoffset))
+    # Recede into slightly curved bottom.
+    for i in range(top_rings-1,0,-1):
+        t=i/top_rings
+        ring_groups.append(("bottom",t,z-.116+.021*(t**10)))
+    for kind,r,z0 in ring_groups:
+        for j in range(N):
+            a=2*math.pi*j/N
+            q=edge_radius(a)
+            if kind!="edge":
+                q=1+(q-1)*r*r
+            wave=.005*math.sin(13*a+index*1.1) * (r*r)
+            vertices.append((rx*r*q*math.cos(a),ry*r*q*math.sin(a),z0+wave))
+    bottom_center=len(vertices)
+    vertices.append((0.0,0.0,z-.116))
+    faces=[]
+    # Upper cap.
+    for j in range(N):
+        faces.append((0,1+j,1+(j+1)%N))
+    # Rings: outward normals on the side, downwards on the bottom.
+    for k in range(len(ring_groups)-1):
+        left=1+k*N
+        right=left+N
+        for j in range(N):
+            nxt=(j+1)%N
+            faces.append((left+j,right+j,right+nxt,left+nxt))
+    last=1+(len(ring_groups)-1)*N
+    for j in range(N):
+        faces.append((last+(j+1)%N,last+j,bottom_center))
     mesh=bpy.data.meshes.new(name+"_mesh")
     mesh.from_pydata(vertices,[],faces)
     mesh.update()
-    obj=bpy.data.objects.new(name,mesh)
-    bpy.context.collection.objects.link(obj)
-    obj.data.materials.append(materials["edge"])
-    obj.data.materials.append(materials["top"])
+    ob=bpy.data.objects.new(name,mesh)
+    bpy.context.collection.objects.link(ob)
+    ob.data.materials.append(materials["edge"])
+    ob.data.materials.append(materials["top"])
+    # The entire top surface receives the browned pancake surface shader.
     for polygon in mesh.polygons:
         polygon.use_smooth=True
-        if rings*radial <= polygon.index < 2*rings*radial: polygon.material_index=1
-    bevel=obj.modifiers.new("soft baked profile","BEVEL")
-    bevel.width=.025
-    bevel.segments=2
-    obj.modifiers.new("weighted shading","WEIGHTED_NORMAL")
-    return obj
+        if polygon.index < N*top_rings:
+            polygon.material_index=1
+    return ob
 
 def cylinder(name,radius,depth,z,material):
     bpy.ops.mesh.primitive_cylinder_add(vertices=128,radius=radius,depth=depth,location=(0,0,z))
     o=assign(bpy.context.object,name,material)
     bevel=o.modifiers.new("smooth ceramic edge","BEVEL")
-    bevel.width=.07
+    bevel.width=.065
     bevel.segments=4
     o.modifiers.new("weighted normals","WEIGHTED_NORMAL")
     return o
 
 def setup_food(mats):
     cylinder("cream ceramic plate",2.5,.16,.03,mats["plate"])
-    for i in range(5):pancake("pancake_%02d"%(i+1),i,mats)
+    for i in range(5):
+        pancake("pancake_%02d"%(i+1),i,mats)
     cylinder("dark wooden tabletop",25,.2,-.20,mats["wood"])
 
 def drop(name,loc,scale,material):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=24,location=loc)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=80,ring_count=36,location=loc)
     ob=assign(bpy.context.object,name,material)
     ob.scale=scale
     return ob
 
+def syrup_curve(name,points,radius,material):
+    curve=bpy.data.curves.new(name,"CURVE")
+    curve.dimensions="3D"
+    curve.resolution_u=16
+    curve.bevel_depth=radius
+    curve.bevel_resolution=5
+    spline=curve.splines.new("BEZIER")
+    spline.bezier_points.add(len(points)-1)
+    for bez,xyz in zip(spline.bezier_points,points):
+        bez.co=xyz
+        bez.handle_left_type="AUTO"
+        bez.handle_right_type="AUTO"
+    obj=bpy.data.objects.new(name,curve)
+    bpy.context.collection.objects.link(obj)
+    curve.materials.append(material)
+    return obj
+
 def add_syrup(mats):
-    drop("pooled golden syrup",(.22,-.06,1.675),(1.04,.98,.054),mats["syrup"])
-    for k in range(10):
-        a=k*2*math.pi/10
-        radius=(.85+.22*(1+math.sin(k*2.7))*.5)
-        x=radius*math.cos(a)+.2
-        y=.86*math.sin(a)
-        length=.12+.34*(1+math.sin(k*2.8))*.5
-        drop("glossy hanging syrup_%02d"%k,(x,y,1.61-length*.4),(.07,.08,length*.6),mats["syrup"])
-    drop("small melted butter",(-.36,-.19,1.69),(.25,.22,.11),mats["butter"])
+    # Syrup sits in a small, irregular puddle rather than an opaque orange disk.
+    ob=drop("small amber syrup pool",(.18,-.07,1.177),(.69,.61,.038),mats["syrup"])
+    for v in ob.data.vertices:
+        a=math.atan2(v.co.y,v.co.x)
+        swell=1+.07*math.sin(5*a)+.035*math.sin(9*a+1.6)
+        v.co.x*=swell
+        v.co.y*=swell
+    syrup_curve("wet syrup ribbon on pancake",[
+        (-.52,.40,1.186),(-.29,.49,1.19),(.17,.28,1.195),
+        (.57,.19,1.193),(.87,-.08,1.19),(1.30,-.54,1.163),
+        (1.53,-.85,1.135),(1.55,-1.00,.98),(1.57,-1.00,.78)
+    ],.043,mats["syrup"])
+    syrup_curve("second amber ribbon",[
+        (-.60,-.48,1.177),(-.33,-.60,1.182),(.07,-.66,1.19),
+        (.50,-.73,1.186),(.85,-.83,1.177),(.99,-1.12,1.15),
+        (1.02,-1.23,.99)
+    ],.029,mats["syrup"])
+    bpy.ops.mesh.primitive_cube_add(size=1,location=(-.24,-.19,1.245))
+    butter=assign(bpy.context.object,"soft cuboid butter",mats["butter"])
+    butter.dimensions=(.30,.27,.12)
+    butter.rotation_euler.z=.22
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    bevel=butter.modifiers.new("butter soft corners","BEVEL")
+    bevel.width=.035
+    bevel.segments=5
+    butter.modifiers.new("weighted normals","WEIGHTED_NORMAL")
