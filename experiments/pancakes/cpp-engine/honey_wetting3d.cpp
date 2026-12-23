@@ -16,7 +16,7 @@ constexpr int N=40;
 constexpr double H=1.0/N, IH=N, DT=.00012, GRAVITY=-9.81, PARTICLE_MASS=1.0, VOLUME=1.0;
 constexpr double BULK=18.0, VISCOSITY=1.5;
 constexpr int EMIT_EVERY=32, EMIT_UNTIL=5200, STEPS=8000;
-constexpr double WETTING_CLEARANCE=.008, CONTACT_BAND=.045, WETTING_MOBILITY=.22;
+constexpr double WETTING_CLEARANCE=.008, CONTACT_BAND=.045, WETTING_MOBILITY=18.0;
 struct Vec {
  double x=0,y=0,z=0;
  Vec operator+(Vec b)const{return{x+b.x,y+b.y,z+b.z};}
@@ -74,7 +74,7 @@ void step(){
   G&g=grid[idx(x,y,z)];if(g.mass<1e-10)continue;
   g.mv=g.mv/g.mass;g.mv.y+=DT*GRAVITY;
   double cx=x*H,cy=y*H,cz=z*H;
-  if(cy<=cake(cx,cz)+.028 && g.mv.y<0){g.mv.y=0;grid_collision_events++;}
+  if(cy<=cake(cx,cz)+.015 && g.mv.y<0){g.mv.y=0;grid_collision_events++;}
   if((x<3&&g.mv.x<0)||(x>=N-3&&g.mv.x>0))g.mv.x=0;
   if((z<3&&g.mv.z<0)||(z>=N-3&&g.mv.z>0))g.mv.z=0;
   if(y>=N-3&&g.mv.y>0)g.mv.y=0;
@@ -102,8 +102,8 @@ void step(){
    const double azimuth=double((static_cast<size_t>(&p-particles.data()))%17)*.369;
    const double ux=radius>1e-5?dxr/radius:std::cos(azimuth);
    const double uz=radius>1e-5?dzr/radius:std::sin(azimuth);
-   p.v.x+=ux*mobility*DT*20.;
-   p.v.z+=uz*mobility*DT*20.;
+   p.v.x+=ux*mobility*DT;
+   p.v.z+=uz*mobility*DT;
    // Stick/slip friction slows the superficial layer without freezing it.
    const double damping=std::clamp(1.-DT*(2.5+3.0*influence),.5,1.);
    p.v.x*=damping;p.v.z*=damping;
