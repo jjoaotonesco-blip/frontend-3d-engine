@@ -1,0 +1,68 @@
+name: Archive Experimental Honey Passive Contact Proof
+'on':
+  push:
+    branches:
+      - experiment/pancake-honey-film
+    paths:
+      - '.github/workflows/archive-cpp-honey-passive.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Fetch passing wetting solver results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p cpp-runoff
+          gh run download 51329022364 -n experimental-cpp-honey-passive -D cpp-runoff
+          test -s cpp-runoff/particles/stats.json
+          test -s cpp-runoff/surface/mesh_stats.json
+      - name: Verify and preserve all five rendered frames
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json,pathlib,shutil,struct,csv
+          src=pathlib.Path('cpp-runoff')
+          dst=pathlib.Path('experiments/pancakes/gallery/assets/cpp-engine-passive')
+          stats=json.loads((src/'particles/stats.json').read_text())
+          meshes=json.loads((src/'surface/mesh_stats.json').read_text())
+          assert stats['passed'] and stats['dimension']==3 and stats['steps']==11000
+          assert stats['wetting_events']>100 and stats['runoff_particles']>0
+          assert stats['runoff_particles']>0 and stats['runoff_events']>0 and stats['minimum_clearance']>=.007
+          assert len(meshes)==5 and all(v['triangles']>=150 for v in meshes)
+          dst.mkdir(parents=True,exist_ok=True)
+          for n in range(5):
+              png=src/'surface'/f'surface_{n}.png'
+              obj=src/'surface'/f'surface_{n}.obj'
+              points=src/'particles'/f'frame_{n}.csv'
+              b=png.read_bytes()
+              assert b[:8]==b'\x89PNG\r\n\x1a\n'
+              assert struct.unpack('>II',b[16:24])==(600,600)
+              assert obj.stat().st_size>1000
+              with points.open() as stream: count=sum(1 for _ in csv.DictReader(stream))
+              assert count==stats['frame_counts'][n]
+              for f in (png,obj,points):shutil.copy2(f,dst/f.name)
+          (dst/'stats.json').write_text(json.dumps(stats,indent=2)+'\n')
+          (dst/'mesh_stats.json').write_text(json.dumps(meshes,indent=2)+'\n')
+          print('VERIFIED',len(meshes),'rendered frames',stats['max_contact_radius'])
+          PY
+      - name: Commit only wetting proof assets
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/pancakes/gallery/assets/cpp-engine-passive/
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive verified C++ passive contact frames, OBJ and particle evidence"
+            git pull --rebase
+            git push
+          fi
