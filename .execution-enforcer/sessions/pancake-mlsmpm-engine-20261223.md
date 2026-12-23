@@ -1,7 +1,7 @@
 # Pancake CGI — standalone C++ fluid engine migration
 - Session ID: pancake-mlsmpm-engine-20261223
 - Title: C++ MLS-MPM fluid solver, numerical proof, and own renderer
-- Updated: 2026-12-23 UTC (wetting and near-rim runoff proof verified)
+- Updated: 2026-12-23 UTC (passive APIC validated; viscosity sweep submitted)
 - Status: active
 - Repository: jjoaotonesco-blip/frontend-3d-engine
 - Branch: experiment/pancake-honey-film
@@ -79,3 +79,9 @@
 - Gallery `experiments/pancakes/gallery/index.html` updated at commit 3daf99c with new #runoff visual comparison, numerical stats and OBJ. Earlier #wetting published in a39a8a3. Vercel Git-linked preview for gallery at 3daf99c was BUILDING when queried; CHECK FINAL READY STATUS BEFORE CLAIM. Site UI/direct HTTP access still unverified. README updated 60e9d8c.
 - **Quality Gate**: numerical injection, wetting and runoff marker tests PASS; C++ compilation and CI PASS; mesh and PNG artifact checks + direct last-frame visual inspection PASS; durable archive PASS; gallery source PASS. Realistic honey viscosity/contact angle, surface tension and film-like flow NOT YET VALIDATED; C++ true ray tracer / 3-second film / 20-second 1080p film NOT IMPLEMENTED. Vercel public runtime still UNVERIFIED.
 - **Exact next task**: design proper contact pressure and capillary wetting with measured material parameters, tune deposition/coating instead of artificial fat column; verify physically credible runoff under varied camera angles and then implement real refractive optics. Use isolated CI and gallery archive; keep earlier milestones untouched.
+
+## Passive APIC and viscosity sensitivity — 2026-12-23
+- Passive source honey_passive3d.cpp and CI run 51329022364 SUCCESS; 4074/4074 particles, 2566 runoff, 522 near cake, min clearance .008, max speed 1.768693846, five 600x600 PNG/OBJ meshes. Artifact 17661390809 expires 2026-12-30T12:12:23Z. No artificial radial acceleration or double advection; still approximate contact and uncalibrated units.
+- Archive workflow commit a93e15cd29f42d59db67876dab1497c83aa21558 submitted; verify archive before gallery update.
+- Isolated parameterized honey_viscosity3d.cpp commit e46470151e54f1464babe2b429a839a111ec9f09 and matrix CI commit a7904ce73d8e071ababb2198037693b9cc720207 compare .0075/.03/.06 against .015 baseline. These are sensitivity coefficients, not measured SI honey viscosity. Results pending.
+- Next: verify archive and matrix jobs, inspect metrics and images, publish validated comparisons in Vercel gallery, then design physical material calibration and capillary/contact-angle model. No main merge or old asset overwrite.
