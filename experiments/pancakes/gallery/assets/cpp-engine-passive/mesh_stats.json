@@ -1,0 +1,42 @@
+[
+  {
+    "frame": 0,
+    "particles": 546,
+    "vertices": 318,
+    "triangles": 632,
+    "raster_primitives": 1352,
+    "threshold": 0.5849549889564514
+  },
+  {
+    "frame": 1,
+    "particles": 1974,
+    "vertices": 882,
+    "triangles": 1760,
+    "raster_primitives": 2480,
+    "threshold": 0.8751057386398315
+  },
+  {
+    "frame": 2,
+    "particles": 3612,
+    "vertices": 1108,
+    "triangles": 2212,
+    "raster_primitives": 2932,
+    "threshold": 0.9582751035690307
+  },
+  {
+    "frame": 3,
+    "particles": 4074,
+    "vertices": 688,
+    "triangles": 1372,
+    "raster_primitives": 2092,
+    "threshold": 1.1142263889312745
+  },
+  {
+    "frame": 4,
+    "particles": 4074,
+    "vertices": 854,
+    "triangles": 1704,
+    "raster_primitives": 2424,
+    "threshold": 1.076432704925537
+  }
+]
