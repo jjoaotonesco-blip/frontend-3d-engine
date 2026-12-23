@@ -1,0 +1,74 @@
+name: Continuous C++ Honey Emitter 3D CI
+'on':
+  push:
+    branches:
+      - experiment/pancake-honey-film
+    paths:
+      - 'experiments/pancakes/cpp-engine/honey_emitter3d.cpp'
+      - 'experiments/pancakes/cpp-engine/reconstruct_emitter.py'
+      - '.github/workflows/pancake-honey-emitter.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  emitter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile C++17 continuous 3D particle emitter
+        run: |
+          set -euo pipefail
+          mkdir -p cpp-emitter
+          g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror experiments/pancakes/cpp-engine/honey_emitter3d.cpp -o cpp-emitter/emitter
+      - name: Run numerical emitter and collision regression
+        run: |
+          set -euo pipefail
+          ./cpp-emitter/emitter cpp-emitter/particles
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("cpp-emitter/particles")
+          d=json.loads((p/"stats.json").read_text())
+          assert d["passed"] and d["dimension"]==3 and d["steps"]==6400,d
+          assert d["emission_batches"]>=100 and d["particles_emitted"]>3000,d
+          assert d["particles_final"]==d["particles_emitted"],d
+          assert d["frame_counts"]==sorted(d["frame_counts"]),d
+          assert d["frame_counts"][0]<d["frame_counts"][-1],d
+          assert d["grid_collision_events"]>100 and d["near_cake_particles"]>0,d
+          assert d["high_stream_particles"]>0 and d["minimum_clearance"]>=.007,d
+          assert len(list(p.glob("frame_*.csv")))==5,d
+          print("PASS 3D emission and numerical collision diagnostics",d)
+          PY
+      - name: Install scientific surface extraction tools
+        run: python -m pip install 'numpy>=1.26,<3' 'scipy>=1.11,<2' 'scikit-image>=0.21,<1' 'Pillow>=10,<13'
+      - name: Reconstruct honey stream and inspect frame outputs
+        run: |
+          set -euo pipefail
+          python experiments/pancakes/cpp-engine/reconstruct_emitter.py cpp-emitter/particles cpp-emitter/surface
+          python3 - <<'PY'
+          import json,pathlib
+          from PIL import Image
+          d=pathlib.Path("cpp-emitter/surface")
+          data=json.loads((d/"mesh_stats.json").read_text())
+          assert len(data)==5 and all(x["triangles"]>=150 and x["vertices"]>=100 for x in data)
+          assert [x["particles"] for x in data]==sorted(x["particles"] for x in data)
+          for n in range(5):
+              assert (d/f"surface_{n}.obj").stat().st_size>1000
+              with Image.open(d/f"surface_{n}.png") as im:
+                  assert im.size==(600,600) and im.format=="PNG"
+          print("PASS continuous-stream mesh and PNG evidence",data)
+          PY
+      - name: Save reproducible physical evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: continuous-cpp-3d-honey-emitter-proof
+          path: |
+            cpp-emitter/particles/stats.json
+            cpp-emitter/particles/frame_*.csv
+            cpp-emitter/surface/
+          retention-days: 7
+          if-no-files-found: warn
