@@ -1,0 +1,49 @@
+name: Publish Pancake CGI Gallery Assets
+on:
+  push:
+    branches:
+      - experiment/pancake-honey-film
+    paths:
+      - 'experiments/pancakes/gallery/index.html'
+      - '.github/workflows/publish-pancake-gallery.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  upload-gallery-assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Fetch all verified render artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd experiments/pancakes/gallery
+          mkdir -p assets/v1 assets/v2 assets/v3 assets/film
+          gh run download 51293688839 -n pancake-studio-photoreal-still -D assets/v1
+          gh run download 51294901387 -n pancake-studio-photoreal-still -D assets/v2
+          gh run download 51295820604 -n pancake-studio-photoreal-still -D assets/v3
+          gh run download 51292770056 -n pancake-honey-film -D assets/film
+          for v in v1 v2 v3; do
+            test -s "assets/$v/hero_preview.png"
+            test -s "assets/$v/hero_1920x1080.png"
+            test -s "assets/$v/pancake_studio.blend"
+          done
+          test -s assets/film/pancake_honey_ad.mp4
+          test -s assets/film/pancake_honey.blend
+          file assets/film/pancake_honey_ad.mp4 assets/v3/hero_1920x1080.png
+      - name: Commit archived render assets to gallery branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/pancakes/gallery/assets/
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive verified CGI renders and first animation for gallery"
+            git push
+          fi
