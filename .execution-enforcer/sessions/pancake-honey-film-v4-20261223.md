@@ -13,7 +13,7 @@
 - Implemented: V4 geometry with irregular silhouette and shallow surface craters (164ae06), retuned crumb/toast shaders (894c1f), studio lights (d12649), preview-only render mode (529728), push workflow gate (49c71c). All committed; visual quality not yet verified.
 - GitHub Actions run 51314548515 (push of 49c71c): completed successfully; artifact 17655341429, 2384087 bytes, expires 2026-12-30 10:55:15 UTC, https://github.com/jjoaotonesco-blip/frontend-3d-engine/actions/runs/51314548515.
 - Pending: inspect preview PNG/render logs; repair any issues, then manual full-HD dispatch, archive V4 and update gallery.
-- Exact next action: inspect archived V4.1 PNG, apply Quality Gate before HD.
+- Exact next action: verify isolated honey bake and mesh statistics; then integrate and render animation. HD still deferred pending final realism.
 
 ## Legacy continuity
 Original TASK_STATE.md preserved verbatim (blob 1c528e2cc0b38176090a522e4877d954e5fdc0dd). Full project history and subsequent honey solver/film milestones remain there. Remote HEAD before migration: c36d5b82e180aefe68f27e4424636cdc46f7f654.
@@ -25,3 +25,6 @@ Original TASK_STATE.md preserved verbatim (blob 1c528e2cc0b38176090a522e4877d954
 
 ## V4.1 / Execution Enforcer 0.4.0
 Run 51314959825 succeeded; artifact 17655061674 (2386895 bytes), expires 2026-12-30 10:57:39 UTC. Archive workflow updated in db58d23 to preserve V4.1 separately. Quality gate: render execution PASS; visual improvement UNVERIFIED; HD and physical honey pending. No rerender needed for preview.
+
+## Physical honey proof
+V4.1 archive 51316831316 PASS; inspected PNG blob eec5fedf1cf8aea46678ddb720a09c17b6368775. Fibrous stretching corrected; compact edges and artificial syrup remain. Accepted as experimental baseline, not final photorealism. Chose Blender Mantaflow instead of custom Taichi for first isolated proof, 64 resolution, 72 frames at 24 fps, viscosity and surface tension, simplified collision cylinders. Code 932efd3, CI 4741680. Runs: [{"id":51317758609,"status":"completed","url":"https://github.com/jjoaotonesco-blip/frontend-3d-engine/actions/runs/51317758609"}]. Bake and physical validity UNVERIFIED; animation render and gallery integration pending. Preserve all prior assets.
