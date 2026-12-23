@@ -7,6 +7,7 @@ name: Photoreal Pancake Still CGI
       - 'experiments/pancakes/studio/**'
       - '.github/workflows/pancake-still.yml'
   workflow_dispatch: {}
+  # The push event first renders a cheap proof; full HD is a separate manual run.
 permissions:
   contents: read
 jobs:
@@ -24,12 +25,14 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: bpy==4.5.0
           python -c "import bpy; print(bpy.app.version_string)"
-      - name: Render still evidence and Full HD hero
+      - name: Render V4 preview before expensive final
+        env:
+          PANCAKE_PREVIEW_ONLY: ${{ github.event_name == 'push' && '1' || '0' }}
         run: python experiments/pancakes/studio/render_still.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: pancake-studio-photoreal-still
+          name: pancake-studio-${{ github.event_name == 'push' && 'v4-preview' || 'full-still' }}
           path: experiments/pancakes/still-output/
           if-no-files-found: warn
           retention-days: 7
