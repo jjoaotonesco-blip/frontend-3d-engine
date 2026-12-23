@@ -28,7 +28,7 @@ jobs:
           set -euo pipefail
           ./cpp-wetting/wetting cpp-wetting/particles
           python3 - <<'PY'
-          import json, pathlib, numpy as np
+          import csv, json, math, pathlib
           src=pathlib.Path('cpp-wetting/particles')
           d=json.loads((src/'stats.json').read_text())
           assert d['dimension']==3 and d['steps']==8000 and d['passed'], d
@@ -37,8 +37,9 @@ jobs:
           assert d['minimum_clearance']>=.007 and d['max_contact_radius']>.045, d
           assert d['frame_counts']==sorted(d['frame_counts']),d
           for i,count in enumerate(d['frame_counts']):
-              xyz=np.loadtxt(src/f'frame_{i}.csv',delimiter=',',skiprows=1)
-              assert len(xyz)==count and np.isfinite(xyz).all(),(i,count)
+              with (src/f'frame_{i}.csv').open() as stream:
+                  rows=list(csv.DictReader(stream))
+              assert len(rows)==count and all(math.isfinite(float(row[k])) for row in rows for k in ('x','y','z')),(i,count)
           print('VALIDATED',d)
           PY
       - name: Install mesh surface dependencies
