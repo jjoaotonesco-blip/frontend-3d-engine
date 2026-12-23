@@ -18,8 +18,8 @@ def noise(nodes,scale,detail=3):
 def setup():
     edge,p,n,l=base("sponge crust | pores and toast",(.34,.14,.045),.89)
     tex=nodes_texture=n.new("ShaderNodeTexCoord")
-    coarse=noise(n,11.5,4)
-    l.new(tex.outputs["Generated"],coarse.inputs["Vector"])
+    coarse=noise(n,5.5,3)
+    l.new(tex.outputs["Object"],coarse.inputs["Vector"])
     ramp=n.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position=.33
     ramp.color_ramp.elements[0].color=(.14,.055,.018,1)
@@ -27,28 +27,28 @@ def setup():
     ramp.color_ramp.elements[1].color=(.67,.35,.13,1)
     l.new(coarse.outputs["Fac"],ramp.inputs["Fac"])
     l.new(ramp.outputs["Color"],p.inputs["Base Color"])
-    pores=noise(n,105,3)
-    l.new(tex.outputs["Generated"],pores.inputs["Vector"])
+    pores=noise(n,45,2)
+    l.new(tex.outputs["Object"],pores.inputs["Vector"])
     bump=n.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value=.39
-    bump.inputs["Distance"].default_value=.036
+    bump.inputs["Distance"].default_value=.012
     l.new(pores.outputs["Fac"],bump.inputs["Height"])
     l.new(bump.outputs["Normal"],p.inputs["Normal"])
 
     top,p,n,l=base("pancake surface | golden marbling",(.48,.18,.045),.87)
     tex=n.new("ShaderNodeTexCoord")
-    broad=noise(n,5.3,5)
-    l.new(tex.outputs["Generated"],broad.inputs["Vector"])
+    broad=noise(n,2.4,4)
+    l.new(tex.outputs["Object"],broad.inputs["Vector"])
     mixed=n.new("ShaderNodeValToRGB")
     mixed.color_ramp.elements[0].position=.33
-    mixed.color_ramp.elements[0].color=(.17,.064,.017,1)
+    mixed.color_ramp.elements[0].color=(.095,.026,.006,1)
     mixed.color_ramp.elements[1].position=.69
-    mixed.color_ramp.elements[1].color=(.72,.40,.155,1)
-    mixed.color_ramp.elements.new(.50).color=(.50,.225,.065,1)
+    mixed.color_ramp.elements[1].color=(.65,.29,.075,1)
+    mixed.color_ramp.elements.new(.50).color=(.36,.125,.027,1)
     l.new(broad.outputs["Fac"],mixed.inputs["Fac"])
     voro=n.new("ShaderNodeTexVoronoi")
-    voro.inputs["Scale"].default_value=115
-    l.new(tex.outputs["Generated"],voro.inputs["Vector"])
+    voro.inputs["Scale"].default_value=32
+    l.new(tex.outputs["Object"],voro.inputs["Vector"])
     speck=n.new("ShaderNodeValToRGB")
     speck.color_ramp.elements[0].position=.035
     speck.color_ramp.elements[0].color=(.24,.15,.10,1)
@@ -61,11 +61,11 @@ def setup():
     l.new(mixed.outputs["Color"],multiply.inputs[1])
     l.new(speck.outputs["Color"],multiply.inputs[2])
     l.new(multiply.outputs["Color"],p.inputs["Base Color"])
-    pore=noise(n,135,3)
-    l.new(tex.outputs["Generated"],pore.inputs["Vector"])
+    pore=noise(n,55,2)
+    l.new(tex.outputs["Object"],pore.inputs["Vector"])
     bump=n.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value=.37
-    bump.inputs["Distance"].default_value=.027
+    bump.inputs["Distance"].default_value=.014
     l.new(pore.outputs["Fac"],bump.inputs["Height"])
     l.new(bump.outputs["Normal"],p.inputs["Normal"])
 
