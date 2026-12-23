@@ -1,0 +1,13 @@
+# Pancake CGI V4 — Execution Enforcer session
+- Session ID: pancake-honey-film-v4-20261223
+- Updated: 2026-12-23 10:54 UTC
+- Status: active
+- Repository: jjoaotonesco-blip/frontend-3d-engine
+- Branch: experiment/pancake-honey-film
+- Verified baseline commit: f2d38dacdb99a5454293502e869cad2e5ada0403
+- Original state: TASK_STATE.md (legacy; preserved)
+- Objective: produce and inspect new V4 still with organic micro-geometry, toasted gradient, stronger contacts, seamless background; keep v1–v3 and initial film intact.
+- Constraints: no main merge, no unrelated presentation changes; Blender bpy 4.5 / CPU Actions, preview before 1920x1080 high samples; archive only verified assets.
+- Verified already: gallery https://pancake-cgi-gallery.vercel.app accessible; existing V3 direct PNG route exists in gallery; V1–V3 archive and film remain.
+- Pending: patch geometry/materials/cinematography; add preview-first render mode and workflow; run and inspect V4; archive output, update gallery and checkpoint.
+- Exact next action: implement geometry V4 and preview-first render stage.
