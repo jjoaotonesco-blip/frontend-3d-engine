@@ -1,0 +1,72 @@
+name: Standalone Pancake 3D MLS-MPM CI
+'on':
+  push:
+    branches:
+      - experiment/pancake-honey-film
+    paths:
+      - 'experiments/pancakes/cpp-engine/honey_mpm3d.cpp'
+      - 'experiments/pancakes/cpp-engine/reconstruct_surface.py'
+      - '.github/workflows/pancake-cpp-3d.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  solver-3d:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile C++17 3D MLS-MPM/APIC engine
+        run: |
+          set -euo pipefail
+          mkdir -p cpp-proof3d
+          g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror experiments/pancakes/cpp-engine/honey_mpm3d.cpp -o cpp-proof3d/honey_mpm3d
+      - name: Run numerical gravity and collision proof
+        run: |
+          set -euo pipefail
+          ./cpp-proof3d/honey_mpm3d cpp-proof3d/particles
+          python3 - <<'PY'
+          import json, pathlib
+          p=pathlib.Path("cpp-proof3d/particles")
+          stats=json.loads((p/"stats.json").read_text())
+          assert stats["passed"] and stats["dimension"]==3,stats
+          assert stats["particles"]==1728 and stats["steps"]==3600,stats
+          assert stats["center_of_mass_y_final"] < stats["center_of_mass_y_initial"]-.1,stats
+          assert stats["min_collision_clearance"]>=.007 and stats["grid_collision_events"]>0,stats
+          assert stats["max_velocity"]<100,stats
+          assert len(list(p.glob("frame_*.csv")))==5
+          assert len(list(p.glob("frame_*.obj")))==5
+          print("PASS 3D numerical regression",stats)
+          PY
+      - name: Install scientific surface extraction tools
+        run: python -m pip install 'numpy>=1.26,<3' 'scipy>=1.11,<2' 'scikit-image>=0.21,<1' 'Pillow>=10,<13'
+      - name: Reconstruct continuous meshes and render proof PNGs
+        run: |
+          set -euo pipefail
+          python experiments/pancakes/cpp-engine/reconstruct_surface.py cpp-proof3d/particles cpp-proof3d/surface
+          python3 - <<'PY'
+          import json, pathlib
+          from PIL import Image
+          p=pathlib.Path("cpp-proof3d/surface")
+          data=json.loads((p/"mesh_stats.json").read_text())
+          assert len(data)==5 and all(x["vertices"]>=80 and x["triangles"]>=80 and x["foreground_pixels"]>=50 for x in data)
+          assert len(list(p.glob("surface_*.obj")))==5
+          for i in range(5):
+              with Image.open(p/f"surface_{i}.png") as im:
+                  assert im.size==(480,480) and im.format=="PNG"
+          print("PASS mesh and software surface preview",data)
+          PY
+      - name: Upload traceable 3D numerical and surface proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: standalone-cpp-3d-fluid-proof
+          path: |
+            cpp-proof3d/particles/stats.json
+            cpp-proof3d/particles/frame_*.csv
+            cpp-proof3d/surface/
+          retention-days: 7
+          if-no-files-found: warn
