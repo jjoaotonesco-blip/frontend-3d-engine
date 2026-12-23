@@ -1,0 +1,62 @@
+name: Archive standalone C++ fluid proof
+'on':
+  push:
+    branches:
+      - experiment/pancake-honey-film
+    paths:
+      - '.github/workflows/archive-cpp-engine-proof.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Fetch validated solver artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p cpp-proof
+          gh run download 51318293229 -n standalone-cpp-mlsmpm-proof -D cpp-proof
+          test -s cpp-proof/stats.json
+          test -s cpp-proof/frame_4.ppm
+      - name: Convert PPM evidence to portable PNG and validate
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, struct, zlib
+          src=pathlib.Path("cpp-proof")
+          dest=pathlib.Path("experiments/pancakes/gallery/assets/cpp-engine")
+          dest.mkdir(parents=True,exist_ok=True)
+          stats=json.loads((src/"stats.json").read_text())
+          assert stats["passed"] and stats["particles"]==400 and stats["steps"]==1600
+          def chunk(t, data):
+              return struct.pack(">I",len(data))+t+data+struct.pack(">I",zlib.crc32(t+data)&0xffffffff)
+          for n in range(5):
+              data=(src/f"frame_{n}.ppm").read_bytes()
+              magic,shape,depth,rgb=data.split(b"\n",3)
+              assert magic==b"P6" and shape==b"480 480" and depth==b"255"
+              assert len(rgb)==480*480*3
+              scan=b"".join(b"\x00"+rgb[y*480*3:(y+1)*480*3] for y in range(480))
+              png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",480,480,8,2,0,0,0))+chunk(b"IDAT",zlib.compress(scan,9))+chunk(b"IEND",b"")
+              (dest/f"frame_{n}.png").write_bytes(png)
+          (dest/"stats.json").write_text(json.dumps(stats,indent=2)+"\n")
+          print("ARCHIVED",len(list(dest.glob("frame_*.png"))),"frames")
+          PY
+      - name: Commit only validated PNGs and diagnostic JSON
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/pancakes/gallery/assets/cpp-engine/
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive first standalone C++ solver diagnostic images"
+            git pull --rebase
+            git push
+          fi
