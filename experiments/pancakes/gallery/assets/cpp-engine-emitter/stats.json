@@ -1,0 +1,22 @@
+{
+  "dimension": 3,
+  "model": "experimental continuous MLS-MPM/APIC emitter",
+  "steps": 6400,
+  "duration_seconds": 0.768,
+  "emission_batches": 163,
+  "particles_emitted": 3423,
+  "particles_final": 3423,
+  "frame_counts": [
+    546,
+    1449,
+    2373,
+    3297,
+    3423
+  ],
+  "grid_collision_events": 76902,
+  "near_cake_particles": 798,
+  "high_stream_particles": 1596,
+  "minimum_clearance": 0.014947753,
+  "maximum_speed": 0.3816767274,
+  "passed": true
+}
