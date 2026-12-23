@@ -1,7 +1,7 @@
 # Pancake CGI — standalone C++ fluid engine migration
 - Session ID: pancake-mlsmpm-engine-20261223
 - Title: C++ MLS-MPM fluid solver, numerical proof, and own renderer
-- Updated: 2026-12-23 UTC
+- Updated: 2026-12-23 UTC (3D gate passed)
 - Status: active
 - Repository: jjoaotonesco-blip/frontend-3d-engine
 - Branch: experiment/pancake-honey-film
@@ -32,5 +32,12 @@
 - Local g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror PASS. Local numerical proof: COM 0.76 -> 0.4113549823; min obstacle clearance 0.02387139691; max speed 0.0263774425; 36,422 grid collision events and no particle clamp. Each mesh had >=346 vertices and >=688 triangles, rendered 480x480 previews.
 - Dedicated CI .github/workflows/pancake-cpp-3d.yml added in 02ff732; run 51319776770 (https://github.com/jjoaotonesco-blip/frontend-3d-engine/actions/runs/51319776770). On last check C++ compilation and numerical regression PASS, installation of scientific surface tooling in progress; final surface render/upload pending.
 - Existing 2D workflow narrowed to honey_mpm.cpp to avoid reruns (commit 31294f0); README documented capabilities and limitations (6d8ce1b).
-- Quality Gate: 3D C++ compilation PASS locally and Actions; gravity and grid collision PASS locally and Actions; mesh files and five PNG images PASS locally, GitHub run UNVERIFIED; actual 3D pouring/camera/ray tracer 20-second film FAIL (not implemented). Do not report simulated contact as complete honey mechanics.
+- Quality Gate: 3D C++ compilation PASS locally and Actions; gravity and grid collision PASS locally and Actions; 5 meshes and PNGs PASS locally and in GitHub Actions run 51319776770; actual 3D pouring/camera/ray tracer 20-second film FAIL (not implemented). Do not report simulated contact as complete honey mechanics.
 - Exact next action: verify run 51319776770 final surface stage and artifact; if PASS archive image/OBJ/metrics, then add a separate gallery comparison without modifying Blender legacy. If FAIL inspect failing job log, correct and rerun. Update this checkpoint and INDEX.md.
+
+## Completed 3D numerical/surface gate — 2026-12-23
+- GitHub Actions run [51319776770](https://github.com/jjoaotonesco-blip/frontend-3d-engine/actions/runs/51319776770) **success**, every step passed; artifact 17656878041, 156514 bytes, expiry 2026-12-30 11:22:27 UTC. C++17 compile, numeric collision + gravity regression, dependency install, marching-cubes surface mesh and PNG rendering all PASS.
+- Archival run [51319933985](https://github.com/jjoaotonesco-blip/frontend-3d-engine/actions/runs/51319933985) **success**, GitHub commit 3ea1068. Durable paths `experiments/pancakes/gallery/assets/cpp-engine-3d/{surface_0..4.png,surface_0..4.obj,mesh_stats.json,stats.json}`. Read stats.json from GitHub: 1728 particles, 3600 steps, COM 0.76 -> 0.4113549823, min clearance 0.02387139691, grid collision events 36422, zero particle clamps. Read rendered frame_4.png from GitHub blob 829c20c08f90aaf1c4d0c4a9d4fbe2e4d5cad226 and visually inspected. Surface is an amber rounded blob, **not realistic pouring honey**, but continuous density-derived geometry is verified.
+- Gallery source updated commit 285212279148254b1e0fafc6d9cf8dc0c8c3991e, adds labeled #engine3d section, before/after PNGs, OBJ link and numeric stats. Vercel deployment dpl_5Ut7xBjvmVsQ8YRcg1t68umqqmy8 READY at exact commit; preview https://pancake-cgi-gallery-9r4qi87hy-jjoaotonesco-1086s-projects.vercel.app/#engine3d. Runtime image URL UNVERIFIED: local network DNS failed; source code and Vercel READY are not browser-level proof.
+- Quality Gate: standalone 3D computation, numeric regression, mesh extraction, actual archived PNG inspection, GitHub CI, checkpoint preservation PASS. Honey emission/flow morphology and calibrated constitutive law FAIL/not implemented. Real refractive ray/path tracer FAIL/not implemented. Final 20s 1080p 30fps film FAIL/not implemented. Production public URL verification UNVERIFIED.
+- Next action: add continuous honey emitter and integrate obstacle collisions so a rope lands and accumulates; physical validation and surface plausibility first, then implement refraction/absorption with light transport, 3-second film test. Do not rerun existing successful 2D and 3D proof stages. Keep legacy Blender and archived C++ results unchanged.
