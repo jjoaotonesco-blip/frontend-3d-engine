@@ -1,12 +1,12 @@
 name: Pancake Honey Blender Ad
-on:
+'on':
   push:
     branches:
       - experiment/pancake-honey-film
     paths:
-      - 'experiments/pancakes/**'
+      - 'experiments/pancakes/pancake_ad.py'
       - '.github/workflows/pancake-ad.yml'
-  workflow_dispatch:
+  workflow_dispatch: {}
 permissions:
   contents: read
 jobs:
