@@ -1,0 +1,33 @@
+name: Archive V4 preview
+on:
+  push:
+    branches: [experiment/pancake-honey-film]
+    paths: ['.github/workflows/archive-pancake-v4-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Archive existing preview without rerendering
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          dest=experiments/pancakes/gallery/assets/v4-preview
+          mkdir -p "$dest"
+          gh run download 51314548515 -n pancake-studio-v4-preview -D "$dest"
+          test -s "$dest/hero_preview.png"
+          test -s "$dest/pancake_studio.blend"
+          python -c 'import struct; p=open("experiments/pancakes/gallery/assets/v4-preview/hero_preview.png","rb").read(24); assert p[:8]==b"\x89PNG\r\n\x1a\n"; assert struct.unpack(">II",p[16:24])==(960,540)'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$dest"
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive V4 preview for visual inspection"
+            git pull --rebase
+            git push
+          fi
