@@ -1,8 +1,5 @@
 name: Honey physical simulation proof
-on:
-  push:
-    branches: [experiment/pancake-honey-film]
-    paths: ['.github/workflows/honey-sim-proof.yml']
+'on':
   workflow_dispatch:
 permissions:
   contents: read
