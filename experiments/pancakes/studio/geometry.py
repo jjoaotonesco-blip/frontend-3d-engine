@@ -1,4 +1,4 @@
-"""Procedural soft pancakes, realistic rounded profile and syrup details."""
+"""V4 procedural pancakes: uneven crumb geometry and tactile toasted rims."""
 import bpy, math, random
 
 def assign(obj, name, material):
@@ -12,12 +12,13 @@ def pancake(name, index, materials, seed=90):
     # A closed radial mesh with continuous smooth top -> edge -> bottom profile.
     # Unlike a bevelled cylinder, this has no periodic faceted or accordion rims.
     rng = random.Random(seed + index * 149)
-    N = 160
-    top_rings = 16
-    z = .22 + index * .206
+    N = 192
+    top_rings = 22
+    z = .22 + index * .206 + .006 * math.sin(index * 2.71)
     rx = 1.84 - index * .019
     ry = 1.72 - index * .012
     phase = rng.random() * 6.28
+    freckles = [(rng.uniform(-1.65,1.65), rng.uniform(-1.48,1.48), rng.uniform(.025,.075), rng.uniform(.005,.018)) for _ in range(165)]
     harmonic = [(rng.uniform(.004,.012),rng.randint(3,10),rng.random()*6.28) for _ in range(5)]
     def edge_radius(a):
         return 1.0 + .017*math.sin(3*a+phase) + .009*math.sin(7*a+.6*index) + sum(am*math.sin(k*a+ph) for am,k,ph in harmonic)
@@ -40,8 +41,24 @@ def pancake(name, index, materials, seed=90):
             q=edge_radius(a)
             if kind!="edge":
                 q=1+(q-1)*r*r
-            wave=.005*math.sin(13*a+index*1.1) * (r*r)
-            vertices.append((rx*r*q*math.cos(a),ry*r*q*math.sin(a),z0+wave))
+            x=rx*r*q*math.cos(a)
+            y=ry*r*q*math.sin(a)
+            # Mesoscopic undulations and narrow edge pores survive silhouette views.
+            large=.010*math.sin(a*7.0+index*1.3)+.007*math.sin(a*17.0-index*.9)
+            fine=.0035*math.sin(a*43+index*2.7)+.002*math.sin(a*79-index*.8)
+            radial=math.sin(14*x+8*y+index)*math.sin(10*y-5*x)*.004
+            wave=(large+fine)*(r*r)+radial
+            if kind=="top":
+                # Real shallow depressions in the crust, limited to exposed face.
+                if r > .08:
+                    for px,py,pr,depth in freckles:
+                        d2=(x-px)**2+(y-py)**2
+                        if d2 < pr*pr*6:
+                            wave-=depth*math.exp(-d2/(pr*pr))
+                wave+=.007*math.sin(5.1*x+1.6*y+index*.8)*math.cos(3.9*y-1.2*x)
+            elif kind=="edge":
+                wave+=.006*math.sin(31*a+index)
+            vertices.append((x,y,z0+wave))
     bottom_center=len(vertices)
     vertices.append((0.0,0.0,z-.116))
     faces=[]
@@ -85,9 +102,9 @@ def setup_food(mats):
     cylinder("cream ceramic plate",2.5,.16,.03,mats["plate"])
     for i in range(5):
         ob=pancake("pancake_%02d"%(i+1),i,mats)
-        ob.location.x=.036*math.sin(1.7*i)
-        ob.location.y=.043*math.cos(1.3*i)
-        ob.rotation_euler.z=.016*math.sin(i*2.4)
+        ob.location.x=.062*math.sin(1.7*i)
+        ob.location.y=.065*math.cos(1.3*i)
+        ob.rotation_euler.z=.037*math.sin(i*2.4)
     cylinder("dark wooden tabletop",25,.2,-.20,mats["wood"])
 
 def drop(name,loc,scale,material):
