@@ -1,0 +1,13 @@
+{
+  "dimension": 3,
+  "particles": 1728,
+  "steps": 3600,
+  "frames": 5,
+  "center_of_mass_y_initial": 0.76,
+  "center_of_mass_y_final": 0.4113549823,
+  "min_collision_clearance": 0.02387139691,
+  "max_velocity": 0.0263774425,
+  "grid_collision_events": 36422,
+  "particle_clamp_events": 0,
+  "passed": true
+}

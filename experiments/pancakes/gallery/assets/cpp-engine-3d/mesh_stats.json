@@ -1,0 +1,37 @@
+[
+  {
+    "frame": 0,
+    "vertices": 348,
+    "triangles": 692,
+    "foreground_pixels": 29782,
+    "threshold": 1.4504888916015626
+  },
+  {
+    "frame": 1,
+    "vertices": 346,
+    "triangles": 688,
+    "foreground_pixels": 28828,
+    "threshold": 1.5169398498535156
+  },
+  {
+    "frame": 2,
+    "vertices": 348,
+    "triangles": 692,
+    "foreground_pixels": 29273,
+    "threshold": 1.4989613342285157
+  },
+  {
+    "frame": 3,
+    "vertices": 352,
+    "triangles": 700,
+    "foreground_pixels": 29160,
+    "threshold": 1.4944622802734375
+  },
+  {
+    "frame": 4,
+    "vertices": 350,
+    "triangles": 696,
+    "foreground_pixels": 30121,
+    "threshold": 1.4313589477539064
+  }
+]
