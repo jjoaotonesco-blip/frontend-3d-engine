@@ -1,0 +1,69 @@
+name: Archive Continuous C++ Honey Emitter
+'on':
+  push:
+    branches:
+      - experiment/pancake-honey-film
+    paths:
+      - '.github/workflows/archive-cpp-honey-emitter.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Fetch verified emitter outputs from successful run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p cpp-emitter
+          gh run download 51321879311 -n continuous-cpp-3d-honey-emitter-proof -D cpp-emitter
+          test -s cpp-emitter/particles/stats.json
+          test -s cpp-emitter/surface/mesh_stats.json
+          test -s cpp-emitter/surface/surface_4.png
+      - name: Validate particle, mesh and image outputs before archiving
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, shutil, struct
+          src=pathlib.Path('cpp-emitter')
+          dst=pathlib.Path('experiments/pancakes/gallery/assets/cpp-engine-emitter')
+          dst.mkdir(parents=True,exist_ok=True)
+          s=json.loads((src/'particles/stats.json').read_text())
+          m=json.loads((src/'surface/mesh_stats.json').read_text())
+          assert s['passed'] and s['dimension']==3 and s['steps']==6400
+          assert s['particles_emitted']>3000 and s['particles_final']==s['particles_emitted']
+          assert s['grid_collision_events']>100 and s['near_cake_particles']>0
+          assert s['high_stream_particles']>0 and s['minimum_clearance']>=.007
+          assert len(m)==5 and all(x['triangles']>=150 for x in m)
+          assert [x['particles'] for x in m]==sorted(x['particles'] for x in m)
+          for n in range(5):
+              image=src/'surface'/f'surface_{n}.png'
+              mesh=src/'surface'/f'surface_{n}.obj'
+              csv=src/'particles'/f'frame_{n}.csv'
+              raw=image.read_bytes()
+              assert raw[:8]==b'\x89PNG\r\n\x1a\n'
+              assert struct.unpack('>II',raw[16:24])==(600,600)
+              assert mesh.stat().st_size>1000 and csv.stat().st_size>100
+              for file in (image,mesh,csv):shutil.copy2(file,dst/file.name)
+          (dst/'stats.json').write_text(json.dumps(s,indent=2)+'\n')
+          (dst/'mesh_stats.json').write_text(json.dumps(m,indent=2)+'\n')
+          print('VERIFIED_ARCHIVE',len(list(dst.glob('*.png'))),'PNG',len(list(dst.glob('*.obj'))),'OBJ')
+          PY
+      - name: Commit only validated experiment artifacts to gallery branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add experiments/pancakes/gallery/assets/cpp-engine-emitter/
+          if ! git diff --cached --quiet; then
+            git commit -m "Archive physical C++ honey emitter preview, meshes and diagnostic data"
+            git pull --rebase
+            git push
+          fi
