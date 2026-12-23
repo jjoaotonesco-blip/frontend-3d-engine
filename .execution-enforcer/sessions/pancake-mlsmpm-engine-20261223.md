@@ -85,3 +85,6 @@
 - Archive workflow commit a93e15cd29f42d59db67876dab1497c83aa21558 submitted; verify archive before gallery update.
 - Isolated parameterized honey_viscosity3d.cpp commit e46470151e54f1464babe2b429a839a111ec9f09 and matrix CI commit a7904ce73d8e071ababb2198037693b9cc720207 compare .0075/.03/.06 against .015 baseline. These are sensitivity coefficients, not measured SI honey viscosity. Results pending.
 - Next: verify archive and matrix jobs, inspect metrics and images, publish validated comparisons in Vercel gallery, then design physical material calibration and capillary/contact-angle model. No main merge or old asset overwrite.
+
+## Cohesion sweep verified — 2026-12-23
+CI 51331716154 all three jobs SUCCESS; 4074 particles conserved, five PNG/OBJ per case. Cohesion 0/.02/.08 at viscosity .03: runoff 188/196/204, near cake 1514/1512/1449, max speed .316075/.307024/.290194. Artifacts 17662372314/17662495885/17661549558. Moderate .02 selected for archive; coefficients uncalibrated. Archive workflow submitted; next verify archive and gallery, then center deposition and optical rendering.
