@@ -14,10 +14,25 @@ Generates frames `frame_0.ppm`–`frame_4.ppm` and `stats.json`. These frames ar
 - Downward center-of-mass motion and non-penetration check for simple collision plane.
 - File outputs tracked by GitHub Actions.
 
+## 3D numerical proof (experimental)
+
+`honey_mpm3d.cpp` extends the B-spline/APIC particle transfers to a **40³ grid** with **1,728 particles** and **3,600 substeps**. The collision surface is a simplified analytic domed pancake; 3D grid collision activation is explicitly counted. The model uses approximate weakly-compressible pressure and viscous stress; it is **not calibrated real honey**, a stable rope-coiling solver or a finished advertisement.
+
+Run the 3D solver and extract a continuous surface:
+
+```bash
+g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror honey_mpm3d.cpp -o honey_mpm3d
+./honey_mpm3d proof3d/particles
+python -m pip install numpy scipy scikit-image Pillow
+python reconstruct_surface.py proof3d/particles proof3d/surface
+```
+
+The 3D solver emits 5 particle CSVs, OBJ point clouds and numeric stats. The Python step uses a smoothed particle density and marching cubes to emit 5 *continuous* triangle mesh OBJs and 5 PNG previews using a simple CPU isosurface marcher with diffuse/specular shading. These previews are **not a ray tracer or refractive/transmissive honey render**. Both stages are tested in `.github/workflows/pancake-cpp-3d.yml`.
+
 ## Next stages (not implemented)
 1. Validate numerical quality against analytic or controlled cases and increase resolution.
-2. Upgrade to 3D with physically calibrated constitutive model, pressure stabilization, flow emitter, and robust obstacle collision.
-3. Reconstruct cohesive fluid surface from particles and add a real ray tracer (transmission, absorption, lighting, depth of field).
+2. Improve 3D physical fidelity: pressure stabilization, material calibration, flow emitter and robust obstacle collision.
+3. Refine the coarse Marching Cubes surface and implement a true ray/path tracer (transmission, absorption, lighting, depth of field).
 4. Render a 3-second sample, review frames, then 20-second 1080p/30 fps film.
 
 The description of the earlier Opus demonstration is not evidence that this code matches its proprietary implementation. The older Blender/Man­taflow attempts, renders and gallery are preserved separately.
