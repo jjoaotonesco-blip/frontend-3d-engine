@@ -1,0 +1,30 @@
+{
+  "dimension": 3,
+  "model": "experimental corrected APIC gradient and passive contact",
+  "steps": 11000,
+  "cohesion": 0.02,
+  "viscosity": 0.03,
+  "duration_seconds": 1.32,
+  "emission_batches": 194,
+  "particles_emitted": 4074,
+  "particles_final": 4074,
+  "frame_counts": [
+    546,
+    1974,
+    3612,
+    4074,
+    4074
+  ],
+  "grid_collision_events": 35559,
+  "near_cake_particles": 1512,
+  "high_stream_particles": 0,
+  "wetting_events": 5295296,
+  "contact_redistribution_events": 5295296,
+  "runoff_events": 1234288,
+  "runoff_particles": 196,
+  "spread_particles": 1512,
+  "max_contact_radius": 0.2699723812,
+  "minimum_clearance": 0.008,
+  "maximum_speed": 0.3070235632,
+  "passed": true
+}
