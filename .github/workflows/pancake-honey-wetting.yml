@@ -1,0 +1,71 @@
+name: Experimental C++ Honey Wetting CI
+'on':
+  push:
+    branches:
+      - experiment/pancake-honey-film
+    paths:
+      - 'experiments/pancakes/cpp-engine/honey_wetting3d.cpp'
+      - '.github/workflows/pancake-honey-wetting.yml'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  wetting-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile strict C++17 wetting experiment
+        run: |
+          set -euo pipefail
+          mkdir -p cpp-wetting
+          g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -Werror experiments/pancakes/cpp-engine/honey_wetting3d.cpp -o cpp-wetting/wetting
+      - name: Simulate contact and validate spatial spread
+        run: |
+          set -euo pipefail
+          ./cpp-wetting/wetting cpp-wetting/particles
+          python3 - <<'PY'
+          import json, pathlib, numpy as np
+          src=pathlib.Path('cpp-wetting/particles')
+          d=json.loads((src/'stats.json').read_text())
+          assert d['dimension']==3 and d['steps']==8000 and d['passed'], d
+          assert d['emission_batches']>=150 and d['particles_emitted']>3000, d
+          assert d['grid_collision_events']>100 and d['wetting_events']>100, d
+          assert d['minimum_clearance']>=.007 and d['max_contact_radius']>.045, d
+          assert d['frame_counts']==sorted(d['frame_counts']),d
+          for i,count in enumerate(d['frame_counts']):
+              xyz=np.loadtxt(src/f'frame_{i}.csv',delimiter=',',skiprows=1)
+              assert len(xyz)==count and np.isfinite(xyz).all(),(i,count)
+          print('VALIDATED',d)
+          PY
+      - name: Install mesh surface dependencies
+        run: python -m pip install 'numpy>=1.26,<3' 'scipy>=1.11,<2' 'scikit-image>=0.21,<1' 'Pillow>=10,<13'
+      - name: Render experimental wetting frames
+        run: |
+          set -euo pipefail
+          python experiments/pancakes/cpp-engine/reconstruct_emitter.py cpp-wetting/particles cpp-wetting/surface
+          python3 - <<'PY'
+          import json,pathlib
+          from PIL import Image
+          d=pathlib.Path('cpp-wetting/surface')
+          m=json.loads((d/'mesh_stats.json').read_text())
+          assert len(m)==5 and all(x['triangles']>=150 for x in m),m
+          for i in range(5):
+              assert (d/f'surface_{i}.obj').stat().st_size>1000
+              with Image.open(d/f'surface_{i}.png') as im: assert im.size==(600,600)
+          print('SURFACE_OK',m)
+          PY
+      - name: Save proof
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: experimental-cpp-honey-wetting
+          path: |
+            cpp-wetting/particles/stats.json
+            cpp-wetting/particles/frame_*.csv
+            cpp-wetting/surface/
+          retention-days: 7
+          if-no-files-found: warn
